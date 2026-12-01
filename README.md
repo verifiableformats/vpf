@@ -64,15 +64,15 @@ the file must be there, another agent must find every number right, and a person
 
 | Path                                                   | What it is                                                                 |
 | ------------------------------------------------------ | -------------------------------------------------------------------------- |
-| [`spec/vpf-1.md`](spec/vpf-1.md)                       | The specification of version 1.                                            |
+| [`docs/specification/v1/`](docs/specification/v1)      | The specification of version 1, one page per part.                         |
 | [`schema/vpf-1.schema.json`](schema/vpf-1.schema.json) | The JSON Schema of a plan's shape.                                         |
 | [`examples/`](examples)                                | Plans for everyday work: reports, invoices, releases, onboarding and more. |
 | [`conformance/`](conformance)                          | Plans with the problems a checker must find, one case each.                |
-| [`site/`](site)                                        | The site of the format, with a checker that runs in the browser.           |
+| [`docs/`](docs)                                        | The site: guides, the specification, examples and a checker.               |
 | [`tools/`](tools)                                      | The tests that keep all of the above in agreement.                         |
 
 The JSON Schema tells whether a file has the shape of a plan. Some problems only a checker finds, such as a step that
-names a later one; section 6 of the specification lists them all, and every one has a conformance case.
+names a later one; [the problems page](docs/specification/v1/problems.md) lists them all, and every one has a conformance case.
 
 ## Checking the repository
 
@@ -80,17 +80,20 @@ The tests need Python 3 with `jsonschema` and Node.js 20 or later:
 
 ```sh
 python3 -m pip install -r tools/requirements.txt
+npm ci
 npm test
 ```
 
 They check that every example and valid case matches the schema, that the site's checker passes every conformance
-case, and that the specification, the cases and the site name the same problems.
+case, that the specification, the cases and the site name the same problems, and that the site builds with no broken
+link.
 
 ## The site
 
-`site/` is a static site with no build step. Serve the folder with any web server to read it locally, for example
-`python3 -m http.server --directory site`. It is published at
-[verifiableplanformat.org](https://verifiableplanformat.org).
+The site is built with [VitePress](https://vitepress.dev) from the Markdown pages in `docs/`. Run it locally with
+`npm run docs:dev`, and build it with `npm run docs:build` into `docs/.vitepress/dist`. It is published at
+[verifiableplanformat.org](https://verifiableplanformat.org), with the JSON Schema at
+`/schema/vpf-1.schema.json` and an index for language models at `/llms.txt`.
 
 ## Implementations
 
