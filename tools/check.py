@@ -10,6 +10,9 @@
 - Every example has a page on the site that shows that very file.
 - The site has a page for every part of the specification. The site's build refuses a link to a
   page that does not exist.
+- Every skill follows the Agent Skills format: a SKILL.md whose front matter has a `name` that is its
+  folder's name, and a `description` of at most 1024 characters; its body stays short.
+- The skill's reference lists exactly the reasons the specification defines.
 - No image carries embedded metadata: PNG files keep only the chunks that draw them, and SVG
   files have no metadata element.
 
@@ -34,6 +37,9 @@ SPEC = SPEC_DIR / "problems.md"
 EXAMPLES = ROOT / "examples"
 CONFORMANCE = ROOT / "conformance"
 SITE = DOCS / ".vitepress" / "theme" / "check.js"
+SKILLS = ROOT / "skills"
+SKILL_REFERENCE = SKILLS / "vpf-plans" / "references" / "format.md"
+SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SPEC_PAGES = ["index", "file", "steps", "proofs", "running", "problems", "versions", "conformance"]
 
 # A reason is written in the specification's table of problems as a row that starts with it.
@@ -59,6 +65,42 @@ def png_chunks(path: Path) -> list[bytes]:
         chunks.append(kind)
         at += 12 + length
     return chunks
+
+
+def front_matter(text: str) -> tuple[dict[str, str], str] | None:
+    """The top-level fields of a Markdown file's front matter, and its body; None without front matter."""
+    match = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.DOTALL)
+    if not match:
+        return None
+    fields = {}
+    for line in match.group(1).splitlines():
+        key, colon, value = line.partition(":")
+        if colon and not line.startswith((" ", "\t")):
+            fields[key.strip()] = value.strip()
+    return fields, match.group(2)
+
+
+def skill_problems(folder: Path) -> list[str]:
+    """What keeps a skill folder from following the Agent Skills format."""
+    path = folder / "SKILL.md"
+    if not path.exists():
+        return ["has no SKILL.md"]
+    parsed = front_matter(path.read_text(encoding="utf-8"))
+    if parsed is None:
+        return ["SKILL.md has no front matter"]
+    fields, body = parsed
+    problems = []
+    name, description = fields.get("name", ""), fields.get("description", "")
+    if name != folder.name or len(name) > 64 or not SKILL_NAME.match(name):
+        problems.append(f"name {name!r} is not the folder's name in small letters, digits and single -")
+    if not description or len(description) > 1024:
+        problems.append("description is missing or longer than 1024 characters")
+    if len(body.splitlines()) > 500:
+        problems.append("SKILL.md is longer than 500 lines; move detail to references/")
+    for link in re.findall(r"\]\((references/[^)#]+)", body):
+        if not (folder / link).exists():
+            problems.append(f"links {link}, which does not exist")
+    return problems
 
 
 def main() -> int:
@@ -133,6 +175,19 @@ def main() -> int:
             fail(f"examples/{path.name}: has no page docs/examples/{name}.md")
         elif f"examples/{path.name}" not in page.read_text(encoding="utf-8"):
             fail(f"docs/examples/{name}.md: does not show examples/{path.name}")
+
+    skills = sorted(path for path in SKILLS.iterdir() if path.is_dir()) if SKILLS.exists() else []
+    if not skills:
+        fail("skills: there is no skill")
+    for folder in skills:
+        for problem in skill_problems(folder):
+            fail(f"skills/{folder.name}: {problem}")
+
+    skill_reasons = set(REASON_ROW.findall(SKILL_REFERENCE.read_text(encoding="utf-8"))) if SKILL_REFERENCE.exists() else set()
+    for reason in sorted(spec_reasons - skill_reasons):
+        fail(f"skills: {reason} is in the specification and not in {SKILL_REFERENCE.relative_to(ROOT)}")
+    for reason in sorted(skill_reasons - spec_reasons):
+        fail(f"skills: {reason} is in {SKILL_REFERENCE.relative_to(ROOT)} and not in the specification")
 
     for name in SPEC_PAGES:
         if not (SPEC_DIR / f"{name}.md").exists():

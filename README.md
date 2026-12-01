@@ -69,6 +69,7 @@ the file must be there, another agent must find every number right, and a person
 | [`examples/`](examples)                                | Plans for everyday work: reports, invoices, releases, onboarding and more. |
 | [`conformance/`](conformance)                          | Plans with the problems a checker must find, one case each.                |
 | [`docs/`](docs)                                        | The site: guides, the specification, examples and a checker.               |
+| [`skills/vpf-plans/`](skills/vpf-plans)                | An [Agent Skill](https://agentskills.io) that teaches agents to write plans. |
 | [`tools/`](tools)                                      | The tests that keep all of the above in agreement.                         |
 
 The JSON Schema tells whether a file has the shape of a plan. Some problems only a checker finds, such as a step that
@@ -85,8 +86,8 @@ npm test
 ```
 
 They check that every example and valid case matches the schema, that the site's checker passes every conformance
-case, that the specification, the cases and the site name the same problems, and that the site builds with no broken
-link.
+case, that the specification, the cases, the site and the skill name the same problems, that every plan the skill
+shows has no problem, and that the site builds with no broken link.
 
 ## The site
 

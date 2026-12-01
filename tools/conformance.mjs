@@ -1,7 +1,7 @@
 // Runs the site's checker over every conformance case and every example.
 //
 // A valid plan must have no problem. An invalid plan must have at least the reasons its case
-// lists. Every example must have no problem. Run with `node tools/conformance.mjs`.
+// lists. Every example, and every plan a skill shows, must have no problem. Run with `node tools/conformance.mjs`.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -34,9 +34,26 @@ for (const name of examples) {
   }
 }
 
+// Every plan a skill shows, in a json block, may run.
+const skillFiles = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? skillFiles(join(dir, entry.name)) : entry.name.endsWith(".md") ? [join(dir, entry.name)] : [],
+  );
+let skillPlans = 0;
+for (const file of skillFiles(join(root, "skills"))) {
+  for (const block of readFileSync(file, "utf8").matchAll(/```json\n([\s\S]*?)```/g)) {
+    if (!block[1].includes('"$schema"')) continue;
+    skillPlans += 1;
+    for (const problem of check(block[1]).problems) {
+      failures.push(`${file.slice(root.length + 1)}: a plan it shows has ${problem.reason} on ${problem.step ?? "the whole plan"}`);
+    }
+  }
+}
+if (skillPlans === 0) failures.push("skills: no skill shows a plan");
+
 for (const failure of failures) console.error(failure);
 if (failures.length) {
   console.error(`${failures.length} of ${cases.length} cases failed`);
   process.exit(1);
 }
-console.log(`ok: ${cases.length} conformance cases, ${examples.length} examples`);
+console.log(`ok: ${cases.length} conformance cases, ${examples.length} examples, ${skillPlans} plans in skills`);
