@@ -1,0 +1,111 @@
+# Verifiable Plan Format
+
+VPF is an open file format for plans. A person or a program writes a plan, and any program can read it, check it and
+run it, step by step. Every step says what is wanted, who does it and what proves it is done, and the proof is written
+before the work begins.
+
+**Status:** version 1 is a draft. It may still change before it is published.
+
+## The principle: VEP
+
+Every plan, written down or not, is made of three things:
+
+| In VEP    | What it is                    | Where it is written in VPF                          |
+| --------- | ----------------------------- | --------------------------------------------------- |
+| Vision    | What is wanted.               | `wish` for the whole plan, `do` for each step.      |
+| Execution | Who makes it, and the making. | `by`, and the fields that belong to who does it.    |
+| Proof     | What shows it was made.       | `proof`.                                            |
+
+A program that runs a plan keeps four rules:
+
+1. Nothing is done without its proof.
+2. The proof comes from what stood before the work. Who makes a piece of work may check it, and never sets its
+   measure.
+3. Work that is refused goes back to who made it, with the reason.
+4. Whoever gave the vision has the last word.
+
+## A plan
+
+```json
+{
+  "$schema": "vpf/1",
+  "wish": "The monthly sales report, sent to the team",
+  "steps": [
+    {
+      "id": "numbers",
+      "do": "Export last month's sales to report/sales.csv.",
+      "by": "algorithm",
+      "run": "export-sales --month last --out report/sales.csv"
+    },
+    {
+      "id": "report",
+      "do": "Write report/report.md from report/sales.csv.",
+      "by": "agent",
+      "proof": [
+        { "by": "algorithm", "needs": [{ "need": "files", "path": "report/report.md" }] },
+        { "by": "agent", "check": "Every number in the report is the same as in report/sales.csv." },
+        { "by": "person", "ask": "Is this report ready to send?" }
+      ]
+    },
+    {
+      "id": "send",
+      "do": "Send report/report.md to the team.",
+      "by": "algorithm",
+      "run": "send-mail --to team --file report/report.md"
+    }
+  ]
+}
+```
+
+A command exports the numbers. An agent writes the report, and three proofs stand between its work and the next step:
+the file must be there, another agent must find every number right, and a person must approve it.
+
+## What is in this repository
+
+| Path                                                   | What it is                                                                 |
+| ------------------------------------------------------ | -------------------------------------------------------------------------- |
+| [`spec/vpf-1.md`](spec/vpf-1.md)                       | The specification of version 1.                                            |
+| [`schema/vpf-1.schema.json`](schema/vpf-1.schema.json) | The JSON Schema of a plan's shape.                                         |
+| [`examples/`](examples)                                | Plans for everyday work: reports, invoices, releases, onboarding and more. |
+| [`conformance/`](conformance)                          | Plans with the problems a checker must find, one case each.                |
+| [`site/`](site)                                        | The site of the format, with a checker that runs in the browser.           |
+| [`tools/`](tools)                                      | The tests that keep all of the above in agreement.                         |
+
+The JSON Schema tells whether a file has the shape of a plan. Some problems only a checker finds, such as a step that
+names a later one; section 6 of the specification lists them all, and every one has a conformance case.
+
+## Checking the repository
+
+The tests need Python 3 with `jsonschema` and Node.js 20 or later:
+
+```sh
+python3 -m pip install -r tools/requirements.txt
+npm test
+```
+
+They check that every example and valid case matches the schema, that the site's checker passes every conformance
+case, and that the specification, the cases and the site name the same problems.
+
+## The site
+
+`site/` is a static site with no build step. Serve the folder with any web server to read it locally, for example
+`python3 -m http.server --directory site`. It is published at
+[verifiableplanformat.org](https://verifiableplanformat.org).
+
+## Implementations
+
+- [Plenior](https://plenior.dev) reads, checks and runs VPF plans.
+
+SDKs for Rust, TypeScript and Python and a reference runner will live in this organization.
+
+## Contributing
+
+Open an issue to discuss a change to the format before a pull request. Commits follow
+[Conventional Commits](https://www.conventionalcommits.org), and each is signed off under the
+[Developer Certificate of Origin](https://developercertificate.org) (`git commit -s`). Run `npm test` before you push.
+
+## Licence
+
+The specification, JSON Schema, examples, conformance cases, site code and tools are licensed under the
+[Apache License 2.0](LICENSE). The guide text of the site may also be used under
+[CC BY 4.0](LICENSE-DOCS).
