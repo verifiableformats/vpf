@@ -1,0 +1,19 @@
+<script setup>
+import plan from "../../examples/market-research-brief.vpf.json";
+</script>
+
+# Market research brief
+
+An agent researches a market on the web and writes a brief with a source for every fact.
+
+## In words
+
+<PlanWords :plan="plan" />
+
+## The file
+
+<<< @/../examples/market-research-brief.vpf.json [market-research-brief.vpf.json]
+
+## Why it is written this way
+
+Only this agent gets `internet`. The headings need proves the brief's shape, and another agent checks each fact against its source.
