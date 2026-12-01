@@ -7,7 +7,9 @@
 - Every problem reason a case expects is defined in the specification, and every reason the
   specification defines is expected by at least one case.
 - The site lists exactly the reasons the specification defines.
-- The site's page is a whole HTML document: a doctype, a language, UTF-8 and a viewport.
+- Every example has a page on the site that shows that very file.
+- The site has a page for every part of the specification. The site's build refuses a link to a
+  page that does not exist.
 - No image carries embedded metadata: PNG files keep only the chunks that draw them, and SVG
   files have no metadata element.
 
@@ -26,10 +28,13 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema" / "vpf-1.schema.json"
-SPEC = ROOT / "spec" / "vpf-1.md"
+DOCS = ROOT / "docs"
+SPEC_DIR = DOCS / "specification" / "v1"
+SPEC = SPEC_DIR / "problems.md"
 EXAMPLES = ROOT / "examples"
 CONFORMANCE = ROOT / "conformance"
-SITE = ROOT / "site" / "check.js"
+SITE = DOCS / ".vitepress" / "theme" / "check.js"
+SPEC_PAGES = ["index", "file", "steps", "proofs", "running", "problems", "versions", "conformance"]
 
 # A reason is written in the specification's table of problems as a row that starts with it.
 REASON_ROW = re.compile(r"^\| `([a-z_]+\.[a-z_]+)` +\|", re.MULTILINE)
@@ -121,16 +126,23 @@ def main() -> int:
     for reason in sorted(site_reasons - spec_reasons):
         fail(f"site: {reason} is on the site and not in the specification")
 
-    page = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
-    for needed in ("<!doctype html>", '<html lang="en">', '<meta charset="utf-8">', '<meta name="viewport"', "</html>"):
-        if needed not in page:
-            fail(f"site/index.html: has no {needed}")
+    for path in examples:
+        name = path.name.removesuffix(".vpf.json")
+        page = DOCS / "examples" / f"{name}.md"
+        if not page.exists():
+            fail(f"examples/{path.name}: has no page docs/examples/{name}.md")
+        elif f"examples/{path.name}" not in page.read_text(encoding="utf-8"):
+            fail(f"docs/examples/{name}.md: does not show examples/{path.name}")
 
-    for path in sorted(ROOT.rglob("*.png")):
+    for name in SPEC_PAGES:
+        if not (SPEC_DIR / f"{name}.md").exists():
+            fail(f"specification: docs/specification/v1/{name}.md is missing")
+
+    for path in sorted(p for p in ROOT.rglob("*.png") if "node_modules" not in p.parts and "dist" not in p.parts):
         extra = sorted({kind.decode("latin-1") for kind in png_chunks(path)} - {k.decode() for k in PNG_DRAWING})
         if extra:
             fail(f"{path.relative_to(ROOT)}: carries metadata chunks {', '.join(extra)}")
-    for path in sorted(ROOT.rglob("*.svg")):
+    for path in sorted(p for p in ROOT.rglob("*.svg") if "node_modules" not in p.parts and "dist" not in p.parts):
         if "<metadata" in path.read_text(encoding="utf-8"):
             fail(f"{path.relative_to(ROOT)}: carries a metadata element")
 
