@@ -1,0 +1,10 @@
+{
+  "name": "vpf",
+  "private": true,
+  "description": "The Verifiable Plan Format: specification, JSON Schema, examples, conformance cases and site.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "python3 tools/check.py && node tools/conformance.mjs"
+  }
+}
