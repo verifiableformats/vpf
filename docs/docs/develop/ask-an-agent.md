@@ -2,7 +2,29 @@
 
 Any agent that can write JSON can write a plan in VPF. Give it the wish and the rules, then check what it writes.
 
-## A request you can copy
+## Give the agent the skill
+
+The [vpf-plans skill](https://github.com/verifiableplanformat/vpf/tree/main/skills/vpf-plans) teaches an agent to
+write, check and explain plans. It follows the open [Agent Skills](https://agentskills.io) format, so any agent that
+reads skills can use it: put the `vpf-plans` folder where your agent reads its skills, and ask for a plan in your own
+words. The agent reads the skill when the work calls for it.
+
+## Connect the MCP server
+
+The [VPF MCP server](https://github.com/verifiableplanformat/mcp-server) gives any agent that speaks the
+[Model Context Protocol](https://modelcontextprotocol.io) four tools: `vpf_guide` for the rules, `vpf_examples` for
+plans to start from, `vpf_check` to find every problem, and `vpf_show` to tell a plan in words. None of them touches
+your files or the network. Add it to your agent's MCP servers:
+
+```json
+{
+  "mcpServers": {
+    "vpf": { "command": "npx", "args": ["-y", "github:verifiableplanformat/mcp-server"] }
+  }
+}
+```
+
+## Or paste a request
 
 ```text
 Write a plan in VPF (the Verifiable Plan Format, https://verifiableplanformat.org) for this wish:
