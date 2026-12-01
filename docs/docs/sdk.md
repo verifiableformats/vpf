@@ -5,20 +5,35 @@ Programs that read, check and run plans in VPF.
 ## SDKs
 
 Each SDK reads a plan, checks it with the problems of the [specification](/specification/v1/problems) and shows it in
-words. Each one passes every [conformance case](/specification/v1/conformance).
+words. Each one passes every [conformance case](/specification/v1/conformance), and each comes with the same `vpf`
+command: `vpf check` tells every problem of a plan, and `vpf show` says the plan in words.
 
-| Language   | Repository                                                                   | Status       |
-| ---------- | ---------------------------------------------------------------------------- | ------------ |
-| Rust       | [rust-sdk](https://github.com/verifiableplanformat/rust-sdk)                 | In progress  |
-| TypeScript | [typescript-sdk](https://github.com/verifiableplanformat/typescript-sdk)     | Planned      |
-| Python     | [python-sdk](https://github.com/verifiableplanformat/python-sdk)             | Planned      |
+| Language   | Repository and package                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------- |
+| Rust       | [rust-sdk](https://github.com/verifiableplanformat/rust-sdk), crate `vpf`                          |
+| TypeScript | [typescript-sdk](https://github.com/verifiableplanformat/typescript-sdk), `@verifiableplanformat/vpf` |
+| Python     | [python-sdk](https://github.com/verifiableplanformat/python-sdk), `verifiableplanformat`           |
+
+All three are at version 0.1 and are not published yet.
+
+```sh
+vpf check plan.vpf.json   # every problem; ends with 1 when the plan may not run
+vpf show plan.vpf.json    # the plan in words: what to do, who does it and what proves it
+```
 
 ## Runners
 
-| Runner                                                    | What it is                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------------ |
-| [runner](https://github.com/verifiableplanformat/runner)  | The reference runner: a small program that runs plans as the specification says. Planned. |
-| [Plenior](https://plenior.dev)                            | A workspace for agents that reads, checks and runs VPF plans.      |
+| Runner                                                   | What it is                                                                                     |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [runner](https://github.com/verifiableplanformat/runner) | The reference runner, `vpf-run`: runs a plan in a folder as the specification says, and keeps a record of each run. |
+| [Plenior](https://plenior.dev)                           | A workspace for agents that reads, checks and runs VPF plans.                                  |
+
+The reference runner reaches agents through one command line: it gives the command the prompt and reads its answer,
+so any agent can do a step or prove one. It is at version 0.1 and is not published yet.
+
+```sh
+vpf-run plan.vpf.json --agent "your-agent-command" --asked "March"
+```
 
 ## Add yours
 

@@ -93,13 +93,17 @@ link.
 The site is built with [VitePress](https://vitepress.dev) from the Markdown pages in `docs/`. Run it locally with
 `npm run docs:dev`, and build it with `npm run docs:build` into `docs/.vitepress/dist`. It is published at
 [verifiableplanformat.org](https://verifiableplanformat.org), with the JSON Schema at
-`/schema/vpf-1.schema.json` and an index for language models at `/llms.txt`.
+`/schema/vpf-1.schema.json` and an index for language models at `/llms.txt`. Cloudflare builds and serves it on every push to `main`, as
+`wrangler.jsonc` says, and Dependabot proposes updates to its tools once a month.
 
 ## Implementations
 
 - [Plenior](https://plenior.dev) reads, checks and runs VPF plans.
 
-SDKs for Rust, TypeScript and Python and a reference runner will live in this organization.
+- [rust-sdk](https://github.com/verifiableplanformat/rust-sdk), [typescript-sdk](https://github.com/verifiableplanformat/typescript-sdk)
+  and [python-sdk](https://github.com/verifiableplanformat/python-sdk) read, check and show plans, and pass every
+  conformance case.
+- [runner](https://github.com/verifiableplanformat/runner) is the reference runner, `vpf-run`.
 
 ## Contributing
 
