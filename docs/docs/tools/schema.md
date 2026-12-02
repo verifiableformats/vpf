@@ -3,7 +3,7 @@
 The shape of a plan is published as a JSON Schema (draft 2020-12):
 
 ```text
-https://verifiableplanformat.org/schema/vpf-1.schema.json
+https://verifiableplanformat.org/schema/vpf-1.1.schema.json
 ```
 
 ## In an editor
@@ -15,7 +15,7 @@ Editors that read JSON Schema check a plan as you type. In VS Code, add this to 
   "json.schemas": [
     {
       "fileMatch": ["*.vpf.json"],
-      "url": "https://verifiableplanformat.org/schema/vpf-1.schema.json"
+      "url": "https://verifiableplanformat.org/schema/vpf-1.1.schema.json"
     }
   ]
 }
@@ -31,4 +31,4 @@ outside the folder. A plan that passes the schema can still have them: use [Chec
 checker from an [SDK](/docs/sdk).
 
 The schema is kept in the repository at
-[`schema/vpf-1.schema.json`](https://github.com/verifiableplanformat/vpf/blob/main/schema/vpf-1.schema.json).
+[`schema/vpf-1.1.schema.json`](https://github.com/verifiableplanformat/vpf/blob/main/schema/vpf-1.1.schema.json).

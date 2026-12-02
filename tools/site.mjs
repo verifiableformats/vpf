@@ -15,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "docs", ".vitepress", "dist");
 const failures = [];
 
-const schema = JSON.parse(readFileSync(join(root, "schema", "vpf-1.schema.json"), "utf8"));
+const schema = JSON.parse(readFileSync(join(root, "schema", "vpf-1.1.schema.json"), "utf8"));
 const served = new URL(schema.$id).pathname;
 if (!existsSync(join(dist, served))) failures.push(`the schema is not served at ${served}`);
 for (const file of ["llms.txt", "llms-full.txt", "sitemap.xml", "favicon.svg"]) {

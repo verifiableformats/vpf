@@ -29,10 +29,10 @@ assert.deepEqual(tools.map((tool) => tool.name).sort(), ["vpf_check", "vpf_examp
 await client.close();
 assert.deepEqual(asked, [], "/mcp must not reach the site's files");
 
-for (const path of ["/", "/docs/develop/ask-an-agent", "/schema/vpf-1.schema.json", "/mcpx"]) {
+for (const path of ["/", "/docs/develop/ask-an-agent", "/schema/vpf-1.1.schema.json", "/mcpx"]) {
   const answer = await fetchWorker(`${site}${path}`);
   assert.equal(await answer.text(), "the site", path);
 }
-assert.deepEqual(asked, ["/", "/docs/develop/ask-an-agent", "/schema/vpf-1.schema.json", "/mcpx"]);
+assert.deepEqual(asked, ["/", "/docs/develop/ask-an-agent", "/schema/vpf-1.1.schema.json", "/mcpx"]);
 
 console.log(`ok: /mcp answers with ${tools.length} tools, the rest is the site`);

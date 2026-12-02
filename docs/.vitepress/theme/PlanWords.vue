@@ -11,7 +11,17 @@ const steps = computed(() => words(props.plan));
     <p class="vpf-wish vpf-v"><small>The wish</small>{{ plan.wish }}</p>
     <div v-for="step in steps" :key="step.n" class="vpf-step">
       <h4>Step {{ step.n }} · {{ step.id }}</h4>
-      <div class="vpf-row vpf-v"><small>What to do</small><span>{{ step.what }}</span></div>
+      <div class="vpf-row vpf-v">
+        <small>What to do</small>
+        <span>
+          {{ step.what }}
+          <template v-if="step.choices"> Answers one of: <template v-for="(choice, i) in step.choices" :key="choice"><template v-if="i">, </template><code>{{ choice }}</code></template></template>
+        </span>
+      </div>
+      <div v-if="step.when.length" class="vpf-row vpf-v">
+        <small>When</small>
+        <span>{{ step.when.join(" ") }}</span>
+      </div>
       <div class="vpf-row vpf-e">
         <small>Who does it</small>
         <span>

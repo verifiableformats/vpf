@@ -1,4 +1,4 @@
-// The checker of VPF 1, as the site runs it in the browser.
+// The checker of VPF 1.1, as the site runs it in the browser.
 //
 // It follows section 6 of the specification: first whether the file is a plan at all, then the
 // problems of the plan, then what its texts name. Each problem has a reason that does not change,
@@ -6,7 +6,7 @@
 
 /** Every reason, with the sentence the site shows for it. */
 export const REASONS = {
-  "file.invalid": "The file is not a plan in VPF 1.",
+  "file.invalid": "The file is not a plan in VPF 1.1.",
   "plan.wish": "The plan does not say what the person wishes.",
   "plan.steps": "The plan has no step, or more than 200.",
   "start.days": "A schedule has no day.",
@@ -14,29 +14,37 @@ export const REASONS = {
   "start.minutes": "A run every so many minutes is set to 0.",
   "start.paths": "A start on files names no path.",
   "limits.repeats": "Repeats are not 1 to 100.",
-  "limits.minutes": "The minutes of a run are not 1 to 10080.",
+  "limits.deadline": "The deadline of a run is neither a date and time with its offset nor a duration above zero.",
   "limits.cost": "The cost of a run is not more than 0.",
   "limits.month": "The cost of a month is not more than 0.",
-  "step.id": "An id is not 1 to 24 small letters, digits or -, or is asked.",
+  "step.id": "An id is not 1 to 24 small letters, digits or -, or is asked or item.",
   "step.duplicate": "Two steps have the same id.",
   "step.do": "A step does not say what to do.",
   "step.run": "An algorithm has no command, or a step done by someone else has one.",
   "step.plan": "A step done by a plan names none, or a step done by someone else names one.",
   "step.agent": "A step no agent does chooses an agent, a model or tools.",
   "step.on_fail": "A step that is not an algorithm has someone behind it.",
+  "step.person": "A step that is not a person's names a person, or names a blank id, no id or an id twice.",
+  "step.after": "A step waits for a step that is not written before it, or names one twice.",
+  "step.deadline": "A deadline is neither a date and time with its offset nor a duration above zero.",
+  "step.choices": "A step has fewer than 2 choices, a blank one, or one twice.",
+  "step.when": "A step is not for one answer of a step it waits for and that has that choice.",
+  "step.for_each": "A step is done for each item of a step it does not wait for.",
   "proof.missing": "A step an agent does has no proof.",
-  "proof.misplaced": "A step a person or another plan does carries a proof.",
   "proof.count": "A step has more than 8 proofs.",
   "proof.algorithm": "A proof by an algorithm has neither a command nor needs, or has both.",
   "proof.agent": "A proof by an agent does not say what to look for.",
   "proof.same_agent": "The agent that does a step is the one that judges it.",
   "proof.fields": "A proof has a field of another kind of proof.",
+  "proof.person": "A proof by a person names a blank id, no id or an id twice.",
   "need.path": "A need has no path, or its path is outside the folder.",
   "need.at_least": "A need of files asks for at least 0.",
   "need.files": "A need of names does not say which files.",
   "need.headings": "A need of headings names no heading.",
   "reference.unknown": "A text names something that is neither asked nor a step.",
   "reference.not_before": "A text names its own step or a later one where it may not.",
+  "reference.not_waited": "A text names an earlier step that its step does not wait for.",
+  "reference.item": "A text names item in a step that is not done for each item.",
 };
 
 const BY = ["agent", "algorithm", "person", "plan"];
@@ -51,14 +59,19 @@ const NEED = {
   headings: { required: ["path", "headings"], optional: [] },
   repository: { required: ["path"], optional: ["branch"] },
 };
-const STEP_FIELDS = ["id", "do", "by", "proof", "run", "on_fail", "agent", "model", "tools", "plan"];
-const PROOF_FIELDS = ["by", "run", "needs", "check", "agent", "model", "ask"];
+const STEP_FIELDS = [
+  "id", "do", "by", "proof", "after", "deadline", "choices", "when", "for_each",
+  "run", "on_fail", "agent", "model", "tools", "person", "plan",
+];
+const PROOF_FIELDS = ["by", "run", "needs", "check", "agent", "model", "ask", "person"];
 
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const isText = (value) => typeof value === "string";
 const isCount = (value) => Number.isInteger(value) && value >= 0;
 const isTexts = (value) => Array.isArray(value) && value.every(isText);
+const isIds = (value) => isText(value) || isTexts(value);
+const isAnswers = (value) => isObject(value) && Object.values(value).every(isText);
 const blank = (value) => !isText(value) || value.trim() === "";
 
 /** The proofs of a step, as a list. */
@@ -68,7 +81,7 @@ export const proofsOf = (step) => (!has(step, "proof") ? [] : Array.isArray(step
 function shape(plan) {
   const wrong = [];
   const only = (object, allowed, where) => {
-    for (const key of Object.keys(object)) if (!allowed.includes(key)) wrong.push(`${where}${key} is not a field of VPF 1`);
+    for (const key of Object.keys(object)) if (!allowed.includes(key)) wrong.push(`${where}${key} is not a field of VPF 1.1`);
   };
   const need = (object, key, test, where) => {
     if (!has(object, key)) wrong.push(`${where}${key} is missing`);
@@ -79,7 +92,7 @@ function shape(plan) {
   };
 
   if (!isObject(plan)) return ["the file is not one object"];
-  if (plan.$schema !== "vpf/1") return [has(plan, "$schema") ? `$schema is ${JSON.stringify(plan.$schema)}, not "vpf/1"` : "$schema is missing"];
+  if (plan.$schema !== "vpf/1.1") return [has(plan, "$schema") ? `$schema is ${JSON.stringify(plan.$schema)}, not "vpf/1.1"` : "$schema is missing"];
   only(plan, ["$schema", "wish", "start", "limits", "steps"], "");
   need(plan, "wish", isText, "");
   need(plan, "steps", Array.isArray, "");
@@ -97,9 +110,9 @@ function shape(plan) {
     const limits = plan.limits;
     if (!isObject(limits)) wrong.push("limits has the wrong type");
     else {
-      only(limits, ["repeats", "minutes", "cost", "month"], "limits.");
+      only(limits, ["repeats", "deadline", "cost", "month"], "limits.");
       may(limits, "repeats", isCount, "limits.");
-      may(limits, "minutes", isCount, "limits.");
+      may(limits, "deadline", isText, "limits.");
       may(limits, "cost", Number.isFinite, "limits.");
       may(limits, "month", Number.isFinite, "limits.");
     }
@@ -112,7 +125,10 @@ function shape(plan) {
     need(step, "id", isText, where);
     need(step, "do", isText, where);
     need(step, "by", (v) => BY.includes(v), where);
-    for (const key of ["run", "agent", "model", "plan"]) may(step, key, isText, where);
+    for (const key of ["run", "agent", "model", "plan", "deadline", "for_each"]) may(step, key, isText, where);
+    for (const key of ["after", "choices"]) may(step, key, isTexts, where);
+    may(step, "when", isAnswers, where);
+    may(step, "person", isIds, where);
     may(step, "on_fail", (v) => v === "agent", where);
     may(step, "tools", (v) => Array.isArray(v) && v.every((t) => TOOLS.includes(t)), where);
     may(step, "proof", (v) => isObject(v) || (Array.isArray(v) && v.every(isObject)), where);
@@ -122,6 +138,7 @@ function shape(plan) {
       only(proof, PROOF_FIELDS, `${where}proof.`);
       need(proof, "by", (v) => PROVER.includes(v), `${where}proof.`);
       for (const key of ["run", "check", "agent", "model", "ask"]) may(proof, key, isText, `${where}proof.`);
+      may(proof, "person", isIds, `${where}proof.`);
       if (!has(proof, "needs")) continue;
       if (!Array.isArray(proof.needs)) { wrong.push(`${where}proof.needs has the wrong type`); continue; }
       for (const item of proof.needs) {
@@ -143,6 +160,52 @@ function inside(path) {
   if (path.startsWith("/") || path.startsWith("\\") || /^[A-Za-z]:/.test(path)) return false;
   return !path.split(/[\\/]/).includes("..");
 }
+
+/** Whether a text is a deadline: a date and time with its offset, or a duration above zero. */
+export function isDeadline(text) {
+  if (!isText(text)) return false;
+  const duration = /^P(?:(\d+)W|(?:(\d+)D)?(?:T(\d+H)?(\d+M)?(\d+S)?)?)$/.exec(text);
+  if (duration) {
+    if (text.endsWith("T")) return false;
+    const numbers = duration.slice(1).filter((part) => part !== undefined).map((part) => parseInt(part, 10));
+    return numbers.length > 0 && numbers.some((number) => number > 0);
+  }
+  const date = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):(\d{2}))$/.exec(text);
+  if (!date) return false;
+  const [year, month, day, hour, minute, second = "0", offsetHour = "0", offsetMinute = "0"] = date.slice(1).map((part) => part ?? undefined);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][Number(month) - 1];
+  return Number(month) >= 1 && Number(month) <= 12 && Number(day) >= 1 && Number(day) <= days
+    && Number(hour) <= 23 && Number(minute) <= 59 && Number(second) <= 59
+    && Number(offsetHour) <= 23 && Number(offsetMinute) <= 59;
+}
+
+/**
+ * For each step, the places of the steps it waits for: those its `after` names, or the step written
+ * before it, and every step those wait for in turn. A name that is not an earlier step is left out.
+ */
+export function waitedFor(steps) {
+  const ids = steps.map((step) => step.id);
+  const waited = [];
+  steps.forEach((step, n) => {
+    const direct = Array.isArray(step.after)
+      ? step.after.map((name) => ids.indexOf(name)).filter((at) => at >= 0 && at < n)
+      : n > 0 ? [n - 1] : [];
+    const all = new Set();
+    for (const at of direct) {
+      all.add(at);
+      for (const before of waited[at]) all.add(before);
+    }
+    waited.push(all);
+  });
+  return waited;
+}
+
+/** Whether ids name one person or more, none blank and none twice. */
+const goodIds = (ids) => {
+  const list = isText(ids) ? [ids] : ids;
+  return list.length > 0 && !list.some(blank) && new Set(list).size === list.length;
+};
 
 /** The texts of a step that may hold references: its work's, then its proofs'. */
 function texts(step) {
@@ -187,14 +250,16 @@ export function check(text) {
 
   const limits = plan.limits || {};
   if (has(limits, "repeats") && (limits.repeats < 1 || limits.repeats > 100)) add(null, "limits.repeats");
-  if (has(limits, "minutes") && (limits.minutes < 1 || limits.minutes > 10080)) add(null, "limits.minutes");
+  if (has(limits, "deadline") && !isDeadline(limits.deadline)) add(null, "limits.deadline");
   if (has(limits, "cost") && !(limits.cost > 0)) add(null, "limits.cost");
   if (has(limits, "month") && !(limits.month > 0)) add(null, "limits.month");
 
+  const ids = plan.steps.map((step) => step.id);
+  const waited = waitedFor(plan.steps);
   const seen = new Set();
   plan.steps.forEach((step, n) => {
     const id = step.id || `#${n + 1}`;
-    if (!/^[a-z0-9-]{1,24}$/.test(step.id) || step.id === "asked") add(id, "step.id");
+    if (!/^[a-z0-9-]{1,24}$/.test(step.id) || step.id === "asked" || step.id === "item") add(id, "step.id");
     if (seen.has(step.id)) add(id, "step.duplicate");
     seen.add(step.id);
     if (blank(step.do)) add(id, "step.do");
@@ -202,14 +267,31 @@ export function check(text) {
     if (step.by === "plan" ? blank(step.plan) : has(step, "plan")) add(id, "step.plan");
     if (step.by !== "agent" && (has(step, "agent") || has(step, "model") || has(step, "tools"))) add(id, "step.agent");
     if (has(step, "on_fail") && step.by !== "algorithm") add(id, "step.on_fail");
+    if (has(step, "person") && (step.by !== "person" || !goodIds(step.person))) add(id, "step.person");
+    if (has(step, "after")) {
+      const earlier = ids.slice(0, n);
+      if (step.after.some((name) => !earlier.includes(name)) || new Set(step.after).size !== step.after.length) add(id, "step.after");
+    }
+    if (has(step, "deadline") && !isDeadline(step.deadline)) add(id, "step.deadline");
+    if (has(step, "choices") && (step.choices.length < 2 || step.choices.some(blank) || new Set(step.choices).size !== step.choices.length)) {
+      add(id, "step.choices");
+    }
+    if (has(step, "when")) {
+      const [name, ...more] = Object.keys(step.when);
+      const at = ids.indexOf(name);
+      const asked = at >= 0 ? plan.steps[at] : null;
+      const fits = asked && waited[n].has(at) && Array.isArray(asked.choices) && asked.choices.includes(step.when[name]);
+      if (name === undefined || more.length || !fits) add(id, "step.when");
+    }
+    if (has(step, "for_each") && !waited[n].has(ids.indexOf(step.for_each))) add(id, "step.for_each");
 
     const proofs = proofsOf(step);
     if (step.by === "agent" && proofs.length === 0) add(id, "proof.missing");
-    if ((step.by === "person" || step.by === "plan") && proofs.length) add(id, "proof.misplaced");
     if (proofs.length > 8) add(id, "proof.count");
     for (const proof of proofs) {
-      const fields = { algorithm: ["run", "needs"], agent: ["check", "agent", "model"], person: ["ask"] }[proof.by];
+      const fields = { algorithm: ["run", "needs"], agent: ["check", "agent", "model"], person: ["ask", "person"] }[proof.by];
       if (PROOF_FIELDS.some((key) => key !== "by" && has(proof, key) && !fields.includes(key))) add(id, "proof.fields");
+      if (proof.by === "person" && has(proof, "person") && !goodIds(proof.person)) add(id, "proof.person");
       if (proof.by === "algorithm") {
         const byCommand = has(proof, "run"), byNeeds = Array.isArray(proof.needs) && proof.needs.length > 0;
         if (byCommand === byNeeds || (byCommand && blank(proof.run))) add(id, "proof.algorithm");
@@ -228,18 +310,26 @@ export function check(text) {
   });
   if (problems.length) return { problems, plan };
 
-  const ids = plan.steps.map((step) => step.id);
   plan.steps.forEach((step, n) => {
     const { work, proofs } = texts(step);
     // A proof comes after the work it proves, so it may also name its own step's answer.
-    const lookAt = [...work.map((text) => [text, n]), ...proofs.map((text) => [text, n + 1])];
-    for (const [text, before] of lookAt) {
+    const lookAt = [...work.map((text) => [text, false]), ...proofs.map((text) => [text, true])];
+    for (const [text, inProof] of lookAt) {
       for (const match of text.matchAll(/\{\{\s*([^{}\s]+)\s*\}\}/g)) {
         const name = match[1];
-        if (name === "asked") continue;
-        const at = ids.indexOf(name);
-        if (at < 0) add(step.id, "reference.unknown", `{{${name}}}`);
-        else if (at >= before) add(step.id, "reference.not_before", `{{${name}}}`);
+        const [base, ...fields] = name.split(".");
+        const shown = `{{${name}}}`;
+        if (fields.some((field) => field === "")) { add(step.id, "reference.unknown", shown); continue; }
+        if (base === "asked") continue;
+        if (base === "item") {
+          if (!has(step, "for_each")) add(step.id, "reference.item", shown);
+          continue;
+        }
+        const at = ids.indexOf(base);
+        if (at < 0) add(step.id, "reference.unknown", shown);
+        else if (waited[n].has(at) || (inProof && at === n)) continue;
+        else if (at > n || (at === n && !inProof)) add(step.id, "reference.not_before", shown);
+        else add(step.id, "reference.not_waited", shown);
       }
     }
   });

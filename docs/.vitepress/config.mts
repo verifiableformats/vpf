@@ -14,6 +14,7 @@ const examples: [string, string][] = [
   ["weekly-stock-count", "Weekly stock count"],
   ["supplier-invoices", "Supplier invoices"],
   ["new-employee-onboarding", "New employee onboarding"],
+  ["hiring", "Hiring"],
   ["support-inbox-triage", "Support inbox triage"],
   ["blog-post", "Blog post"],
   ["help-pages-translation", "Help pages translation"],
@@ -60,7 +61,7 @@ const documentation: DefaultTheme.SidebarItem[] = [
 
 const specification: DefaultTheme.SidebarItem[] = [
   {
-    text: "Version 1 (draft)",
+    text: "Version 1.1 (draft)",
     items: [
       { text: "Overview", link: "/specification/v1/" },
       { text: "The file", link: "/specification/v1/file" },
@@ -164,7 +165,7 @@ export default defineConfig({
       { text: "Community", link: "/community/contributing", activeMatch: "^/community/" },
       {
         text: "v1",
-        items: [{ text: "Version 1 (draft)", link: "/specification/v1/" }],
+        items: [{ text: "Version 1.1 (draft)", link: "/specification/v1/" }],
       },
     ],
     sidebar: {
@@ -186,12 +187,12 @@ export default defineConfig({
     docFooter: { prev: "Previous", next: "Next" },
     footer: {
       message: "Code, schema and examples under the Apache License 2.0. Guide text also under CC BY 4.0.",
-      copyright: "VPF 1 is a draft and is not published yet.",
+      copyright: "VPF 1.1 is a draft and is not published yet.",
     },
   },
   buildEnd(config) {
     mkdirSync(join(config.outDir, "schema"), { recursive: true });
-    copyFileSync(join(root, "schema", "vpf-1.schema.json"), join(config.outDir, "schema", "vpf-1.schema.json"));
+    copyFileSync(join(root, "schema", "vpf-1.1.schema.json"), join(config.outDir, "schema", "vpf-1.1.schema.json"));
     writeLlmsFiles(config.outDir, config.pages);
   },
 });
