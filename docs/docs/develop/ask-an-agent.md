@@ -40,7 +40,7 @@ Write a plan in VPF (the Verifiable Plan Format, https://verifiableplanformat.or
   <your wish>
 
 Rules:
-- The file is JSON with "$schema": "vpf/1", a "wish" and a list of "steps".
+- The file is JSON with "$schema": "vpf/1.1", a "wish" and a list of "steps".
 - Each step has an "id" (small letters, digits and -), "do" (what to do) and "by":
   "agent", "algorithm" (with "run", a command), "person" or "plan".
 - Every agent's step has a "proof", written before the work: "algorithm" with "run" or "needs",

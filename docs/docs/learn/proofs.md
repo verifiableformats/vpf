@@ -1,13 +1,14 @@
 # Proofs
 
-A proof says how the work of a step is known to be done. It is written before the work, and there are three kinds.
+A proof says how the work of a step is known to be done. It is written before the work, and there are three kinds. Any
+step may carry proofs, and an agent's step must.
 
 | `by`        | Fields                    | It passes when                                                         |
 | ----------- | ------------------------- | ---------------------------------------------------------------------- |
 | `algorithm` | `run`                     | The command ends with 0. What it wrote is the points against the work. |
 | `algorithm` | `needs`                   | Everything named is in the folder. No model is asked.                   |
 | `agent`     | `check`, `agent`, `model` | Another agent finds what `check` says true of the work. It only reads.  |
-| `person`    | `ask`                     | The person approves.                                                   |
+| `person`    | `ask`, `person`           | The person, or whom `person` names, approves.                          |
 
 A step can have one proof or a list of up to eight. They are asked in order, and all must pass.
 

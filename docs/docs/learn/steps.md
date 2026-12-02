@@ -1,7 +1,7 @@
 # Steps
 
-A plan is a list of steps, done in the order they are written. Each step says what to do, who does it and what proves
-it.
+A plan is a list of steps. Each step says what to do, who does it and what proves it. Unless it says otherwise, a step
+waits for the one written before it.
 
 ```json
 { "id": "report", "do": "Write report/report.md from report/sales.csv.", "by": "agent", "proof": { "by": "agent", "check": "Every number matches report/sales.csv." } }
@@ -17,8 +17,12 @@ it.
 | ----------- | ---------------------------------------------------------- | ------------------------------------------------- |
 | `agent`     | An agent does what `do` says.                              | Required. An agent does not set its own measure.  |
 | `algorithm` | The command in `run`. It did its work when it ended with 0. | The command itself, and any proofs you add.        |
-| `person`    | The person is asked what `do` says and answers.            | None. Their word stands.                          |
-| `plan`      | Another plan, named in `plan`, runs as this step.          | None here. Its own steps carry its proofs.        |
+| `person`    | A person is asked what `do` says and answers.              | Optional. A person answers for their word.        |
+| `plan`      | Another plan, named in `plan`, runs as this step.          | Optional. Its own steps carry its proofs.         |
+
+A person's step is the person's own, who asked for the run, unless `person` gives it to someone else: an id such as
+`"dra-lucia"`, or a list of ids, such as `["carlos", "marta"]`, who deliver one answer together. A plan's step gives the
+other plan its `do` as `{{asked}}`, and gets back the answer of that plan's last step, as a function does.
 
 An agent's step may name the agent (`agent`), the model (`model`) and the only kinds of tools it may use (`tools`:
 `read`, `write`, `commands`, `internet`, `screen`). Give an agent only the tools the step needs.
@@ -32,15 +36,57 @@ stands in its way, and then the same command runs again as the proof of the agen
 { "id": "tests", "do": "Run the whole test suite.", "by": "algorithm", "run": "make test", "on_fail": "agent" }
 ```
 
+## At the same time
+
+`after` lists the steps a step waits for. Steps that do not wait for each other run at the same time, and a step that
+waits for several starts the moment the last of them is done.
+
+```json
+{ "id": "site",   "do": "Build the pages.", "by": "person", "person": "web-team", "after": ["brief"] },
+{ "id": "api",    "do": "Build the API.",   "by": "person", "person": "api-team", "after": ["brief"] },
+{ "id": "terms",  "do": "Write the terms.", "by": "person", "person": "legal",    "after": ["brief"] },
+{ "id": "launch", "do": "Launch the site.", "by": "person", "after": ["site", "api"] }
+```
+
+Here the site launches as soon as the pages and the API are ready, whether or not the terms are.
+
+## Deadlines
+
+`deadline` says when a step must be done: a date with its offset, such as `"2027-01-15T18:00-03:00"`, or a duration
+from when the step starts, such as `"P7D"` or `"PT48H"`. When it passes, the person decides whether to wait more, go
+on without the step, or stop. A step with no deadline takes as long as it takes.
+
+## Choices
+
+A step can answer with one of its `choices`, and the steps after it can be for one answer, with `when`:
+
+```json
+{ "id": "kind",       "do": "Employee or contractor?", "by": "person", "person": "finance", "choices": ["employee", "contractor"] },
+{ "id": "employee",   "do": "Write the contract.",     "by": "person", "person": "dra-lucia", "when": { "kind": "employee" } },
+{ "id": "contractor", "do": "Fill the agreement.",     "by": "algorithm", "run": "fill-agreement", "when": { "kind": "contractor" } }
+```
+
+Only the path of the answer given is done; the steps of the other path are skipped.
+
+## Each item
+
+`for_each` does a step once for each item of an earlier answer, all at the same time, each proven on its own:
+
+```json
+{ "id": "pages",     "do": "List the help pages, one per line.", "by": "algorithm", "run": "ls help/en" },
+{ "id": "translate", "do": "Translate help/en/{{item}} to help/es/{{item}}.", "by": "agent", "for_each": "pages",
+  "proof": { "by": "algorithm", "needs": [{ "need": "files", "path": "help/es/{{item}}" }] } }
+```
+
 ## Naming what came before
 
-A text of a step can use the answer of an earlier step, `{{id}}`, or what the run was started with, `{{asked}}`.
+A text of a step can use the answer of an earlier step, `{{id}}`, a field of an answer in JSON, `{{id.field}}`, or
+what the run was started with, `{{asked}}`.
 
 ```json
 { "id": "welcome", "do": "Write onboarding/welcome.md for {{asked}}.", "by": "agent", "proof": { "by": "person" } }
 ```
 
-A step's work may only name steps written before it. Its proofs come after the work, so they may also name the step
-itself.
+A step's work may only name steps it waits for. Its proofs come after the work, so they may also name the step itself.
 
 See the [specification of steps](/specification/v1/steps) for every rule.

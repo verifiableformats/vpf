@@ -14,7 +14,7 @@ Five steps from a wish to a plan that may run.
 
 ```json
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "What you want, in your words",
   "steps": [
     {

@@ -13,11 +13,11 @@ The format changes in the open, and every change is written down before it is ma
 
 ## Versions
 
-A change that only adds an optional field or a new kind goes into the next minor version, such as `vpf/1.1`. A change
+A change that only adds an optional field or a new kind goes into the next minor version, such as `vpf/1.2`. A change
 that makes a valid plan invalid, or changes what one means, waits for the next major version. See
 [Versioning](/docs/learn/versioning).
 
 ## Draft and published
 
-Version 1 is a draft. While it is, it may change in any way. When it is published, the version and its conformance
+Version 1.1 is a draft. While it is, it may change in any way. When it is published, the version and its conformance
 cases are fixed, and later changes follow the rules above.

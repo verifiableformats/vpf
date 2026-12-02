@@ -4,7 +4,7 @@ VPF is an open file format for plans. A person or a program writes a plan, and a
 run it, step by step. Every step says what is wanted, who does it and what proves it is done, and the proof is written
 before the work begins.
 
-**Status:** version 1 is a draft. It may still change before it is published.
+**Status:** version 1.1 is a draft. It may still change before it is published.
 
 ## The principle: VEP
 
@@ -28,7 +28,7 @@ A program that runs a plan keeps four rules:
 
 ```json
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "The monthly sales report, sent to the team",
   "steps": [
     {
@@ -64,8 +64,8 @@ the file must be there, another agent must find every number right, and a person
 
 | Path                                                   | What it is                                                                 |
 | ------------------------------------------------------ | -------------------------------------------------------------------------- |
-| [`docs/specification/v1/`](docs/specification/v1)      | The specification of version 1, one page per part.                         |
-| [`schema/vpf-1.schema.json`](schema/vpf-1.schema.json) | The JSON Schema of a plan's shape.                                         |
+| [`docs/specification/v1/`](docs/specification/v1)      | The specification of version 1.1, one page per part.                         |
+| [`schema/vpf-1.1.schema.json`](schema/vpf-1.1.schema.json) | The JSON Schema of a plan's shape.                                         |
 | [`examples/`](examples)                                | Plans for everyday work: reports, invoices, releases, onboarding and more. |
 | [`conformance/`](conformance)                          | Plans with the problems a checker must find, one case each.                |
 | [`docs/`](docs)                                        | The site: guides, the specification, examples and a checker.               |
@@ -95,7 +95,7 @@ site everywhere else.
 The site is built with [VitePress](https://vitepress.dev) from the Markdown pages in `docs/`. Run it locally with
 `npm run docs:dev`, and build it with `npm run docs:build` into `docs/.vitepress/dist`. It is published at
 [verifiableplanformat.org](https://verifiableplanformat.org), with the JSON Schema at
-`/schema/vpf-1.schema.json` and an index for language models at `/llms.txt`. Cloudflare builds and serves it on every push to `main`, as
+`/schema/vpf-1.1.schema.json` and an index for language models at `/llms.txt`. Cloudflare builds and serves it on every push to `main`, as
 `wrangler.jsonc` says, and Dependabot proposes updates to its tools once a month. The same Worker answers the
 [VPF MCP server](https://github.com/verifiableplanformat/mcp-server) at `/mcp` ([`worker/index.js`](worker/index.js)).
 
