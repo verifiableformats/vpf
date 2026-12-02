@@ -86,10 +86,35 @@ time, each proven on its own:
   "proof": { "by": "algorithm", "needs": [{ "need": "files", "path": "help/es/{{item}}" }] } }
 ```
 
+When each item of the list has several things to say, write the list as JSON objects and name a field with
+`{{item.field}}`. Here `languages.json` holds `[{ "lang": "pt", "reviewer": "ana" }, { "lang": "es", "reviewer": "luis" }]`,
+and each translation goes to its own reviewer:
+
+```json
+{ "id": "languages", "do": "List the languages and their reviewers.", "by": "algorithm", "run": "cat languages.json" },
+{ "id": "translate", "do": "Translate manual/en.md to manual/{{item.lang}}.md.", "by": "agent", "for_each": "languages",
+  "proof": [{ "by": "algorithm", "needs": [{ "need": "files", "path": "manual/{{item.lang}}.md" }] },
+            { "by": "person", "person": "{{item.reviewer}}", "ask": "Is manual/{{item.lang}}.md right?" }] }
+```
+
+## Sending work back
+
+Work that a proof refuses goes back to whoever did it, with the reasons, and is proven again. So a test that must send
+work back belongs in the proof of that work, not in a step after it: a command in a later step that fails only runs again, and
+sends nothing back to who built it.
+
+```json
+{ "id": "assembly", "do": "Assemble the machine from the parts set aside.", "by": "person",
+  "person": ["frame-team", "electric-team"],
+  "proof": [{ "by": "algorithm", "run": "filler-test --cycles 100" },
+            { "by": "person", "person": "quality", "ask": "Does the machine pass inspection?" }] }
+```
+
 ## Naming what came before
 
-A text of a step can use the answer of an earlier step, `{{id}}`, a field of an answer in JSON, `{{id.field}}`, or
-what the run was started with, `{{asked}}`.
+A text of a step can use the answer of an earlier step, `{{id}}`, a field of an answer in JSON, `{{id.field}}`, what
+the run was started with, `{{asked}}`, or in a step with `for_each`, the item, `{{item}}`, or a field of it,
+`{{item.field}}`.
 
 ```json
 { "id": "welcome", "do": "Write onboarding/welcome.md for {{asked}}.", "by": "agent", "proof": { "by": "person" } }
