@@ -47,6 +47,12 @@ Rules:
   "agent" with "check", or "person" with "ask". Put the cheapest proof first.
 - The agent that judges a step is never the one that did it.
 - Give each agent only the "tools" it needs: read, write, commands, internet, screen.
+- A person's step goes to whoever asks for the run, or to the ids in "person".
+- A step waits for the one before it, or for the steps its "after" lists.
+- "deadline" is a date with its offset, such as "2027-01-15T18:00-03:00", or a
+  duration such as "P7D", never in months or years.
+- A step with "choices" decides; later steps say "when": { "<its id>": "<a choice>" }.
+- "for_each": "<id>" does a step once per item of that step's answer, with {{item}}.
 
 Answer with the file only.
 ```

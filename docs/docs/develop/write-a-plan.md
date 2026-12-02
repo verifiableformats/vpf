@@ -30,6 +30,20 @@ Five steps from a wish to a plan that may run.
 Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can check it as you type: point them at
 [the schema](/docs/tools/schema).
 
+## When the work is more than a line of steps
+
+| The work                                     | Write                                                                    |
+| -------------------------------------------- | ------------------------------------------------------------------------ |
+| Someone other than you answers a step        | `"person": "ana"`, or `["ana", "luis"]` for people who answer together.  |
+| Steps can happen at the same time            | `after` on each, naming what it waits for.                               |
+| A step must be done by a time                | `deadline`: `"2027-01-15T18:00-03:00"`, or `"P7D"` from when it starts.   |
+| The path depends on an answer                | `choices` on the deciding step, `"when": { "kind": "employee" }` after it. |
+| The same work for each item of a list        | `for_each` with the step that gives the list, and `{{item}}` in the text. |
+| The plan runs again every week               | `start`: `{ "on": "schedule", "days": ["mon"], "time": "08:00" }`.       |
+| The whole run must end by a time             | `limits.deadline`, as a step's deadline.                                 |
+
+[Steps](/docs/learn/steps) shows each one with an example.
+
 ## Good habits
 
 - **Make every proof something that can fail.** “The report is good” cannot fail; “every number matches

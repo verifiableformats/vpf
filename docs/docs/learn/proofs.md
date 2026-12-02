@@ -8,7 +8,7 @@ step may carry proofs, and an agent's step must.
 | `algorithm` | `run`                     | The command ends with 0. What it wrote is the points against the work. |
 | `algorithm` | `needs`                   | Everything named is in the folder. No model is asked.                   |
 | `agent`     | `check`, `agent`, `model` | Another agent finds what `check` says true of the work. It only reads.  |
-| `person`    | `ask`, `person`           | The person, or whom `person` names, approves.                          |
+| `person`    | `ask`, `person`           | The person, or whom `person` names, approves: any one of a list.       |
 
 A step can have one proof or a list of up to eight. They are asked in order, and all must pass.
 

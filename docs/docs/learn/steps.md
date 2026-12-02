@@ -20,7 +20,7 @@ waits for the one written before it.
 | `person`    | A person is asked what `do` says and answers.              | Optional. A person answers for their word.        |
 | `plan`      | Another plan, named in `plan`, runs as this step.          | Optional. Its own steps carry its proofs.         |
 
-A person's step is the person's own, who asked for the run, unless `person` gives it to someone else: an id such as
+A person's step goes to whoever asked for the run, unless `person` gives it to someone else: an id such as
 `"dra-lucia"`, or a list of ids, such as `["carlos", "marta"]`, who deliver one answer together. A plan's step gives the
 other plan its `do` as `{{asked}}`, and gets back the answer of that plan's last step, as a function does.
 
@@ -53,12 +53,17 @@ Here the site launches as soon as the pages and the API are ready, whether or no
 ## Deadlines
 
 `deadline` says when a step must be done: a date with its offset, such as `"2027-01-15T18:00-03:00"`, or a duration
-from when the step starts, such as `"P7D"` or `"PT48H"`. When it passes, the person decides whether to wait more, go
-on without the step, or stop. A step with no deadline takes as long as it takes.
+from when the step starts, such as `"P7D"` or `"PT48H"`. When it passes, the person who asked for the run decides
+whether to wait more, go on without the step, or stop. A step with no deadline takes as long as it takes.
+
+- Write a date with the offset of the people it is for: `-03:00` in São Paulo. `Z` means UTC, three hours later there.
+- A duration counts weeks, days, hours, minutes and seconds (`P2W`, `P30D`, `PT2H`), never years or months, since their
+  length varies.
 
 ## Choices
 
-A step can answer with one of its `choices`, and the steps after it can be for one answer, with `when`:
+A step can answer with one of its `choices`, and the steps after it can be for one answer, with `when`. Its one key is
+the id of the deciding step, and its value one of that step's choices:
 
 ```json
 { "id": "kind",       "do": "Employee or contractor?", "by": "person", "person": "finance", "choices": ["employee", "contractor"] },
@@ -70,7 +75,8 @@ Only the path of the answer given is done; the steps of the other path are skipp
 
 ## Each item
 
-`for_each` does a step once for each item of an earlier answer, all at the same time, each proven on its own:
+`for_each` does a step once for each item of an earlier answer, a JSON list or one item per line, all at the same
+time, each proven on its own:
 
 ```json
 { "id": "pages",     "do": "List the help pages, one per line.", "by": "algorithm", "run": "ls help/en" },
