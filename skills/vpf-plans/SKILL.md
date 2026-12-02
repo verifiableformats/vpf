@@ -16,7 +16,7 @@ what proves it is done. The proof is written before the work, so whoever does th
 
 ```json
 {
-  "$schema": "vpf/1",
+  "$schema": "vpf/1.1",
   "wish": "A monthly sales report the team can trust",
   "start": { "on": "schedule", "days": ["mon"], "time": "08:00" },
   "limits": { "repeats": 3, "cost": 5 },
@@ -42,27 +42,38 @@ what proves it is done. The proof is written before the work, so whoever does th
 }
 ```
 
-- `$schema` is always `"vpf/1"`. `wish` is what the person wants, in their words. `steps` holds 1 to 200 steps, done
-  in the order written.
+- `$schema` is always `"vpf/1.1"`. `wish` is what the person wants, in their words. `steps` holds 1 to 200 steps. Each
+  waits for the one written before it, unless its `after` lists the steps it waits for.
 - `start` is optional: `asked` (the default), `schedule` with `days` and `time`, `every` with `minutes`, `files` with
   `paths`, or `request` (another program starts it).
-- `limits` is optional: `repeats` (1 to 100, default 3), `minutes` (1 to 10080, default 60), `cost` and `month`
-  (more than 0).
+- `limits` is optional: `repeats` (1 to 100, default 3), `deadline` (none by default), `cost` and `month` (more
+  than 0). A deadline is a date with its offset (`2027-01-15T18:00-03:00`) or a duration (`P7D`, `PT2H`).
 - No other field is allowed anywhere. A mistyped field makes the whole file invalid.
 
 ## Steps
 
-Each step has an `id` (1 to 24 of `a`-`z`, `0`-`9` and `-`, unique, never `asked`), a `do` in words, and a `by`:
+Each step has an `id` (1 to 24 of `a`-`z`, `0`-`9` and `-`, unique, never `asked` or `item`), a `do` in words, and
+a `by`:
 
 - `agent`: an agent does it. It MUST carry a proof. It may name an `agent`, a `model` and the only `tools` it may use:
   `read`, `write`, `commands`, `internet`, `screen`. Give it only the tools it needs.
 - `algorithm`: the command in `run` is the work; it passed when it ends with 0. `"on_fail": "agent"` puts an agent
   behind a failing command to fix it.
-- `person`: a person answers in words. No proof: their word stands.
-- `plan`: another plan, named in `plan`, runs as this step. No proof here: its own steps carry them.
+- `person`: a person answers in words: the person who asked, or the ones `person` names (an id, or a list of ids
+  who deliver together). A proof is optional.
+- `plan`: another plan, named in `plan`, runs as this step. It gets the step's `do` as `{{asked}}` and answers with
+  its last step's answer. A proof is optional.
 
-A text may name earlier answers: `{{id}}` is the answer of an earlier step and `{{asked}}` is what the run started
-with. In `do` and `run` a reference names only `asked` or an earlier step; a proof may also name its own step.
+Any step may also have:
+
+- `after`: the earlier steps it waits for. Steps that do not wait for each other run at the same time.
+- `deadline`: when it must be done; when it passes, the person decides.
+- `choices` (2 or more answers), and `when: { "id": "answer" }` on the steps for one answer of such a step.
+- `for_each: "id"`: done once for each item of that step's answer (JSON array or lines), with `{{item}}`.
+
+A text may name earlier answers: `{{id}}` is the answer of a step, `{{id.field}}` a field of a JSON answer, and
+`{{asked}}` what the run started with. In `do` and `run` a reference names only `asked` or a step this step waits for;
+a proof may also name its own step.
 
 ## Proofs
 

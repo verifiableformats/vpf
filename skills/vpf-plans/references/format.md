@@ -1,18 +1,18 @@
-# VPF 1 in full
+# VPF 1.1 in full
 
 The specification is at https://verifiableplanformat.org/docs/specification/v1/ and its JSON Schema at
-https://verifiableplanformat.org/schema/vpf-1.schema.json. This page holds what an agent needs to write a plan and to
+https://verifiableplanformat.org/schema/vpf-1.1.schema.json. This page holds what an agent needs to write a plan and to
 fix one.
 
 ## The file
 
 | Field     | Required | Meaning                                                                    |
 | --------- | -------- | -------------------------------------------------------------------------- |
-| `$schema` | yes      | Always `vpf/1`.                                                            |
+| `$schema` | yes      | Always `vpf/1.1`.                                                          |
 | `wish`    | yes      | What the person wants, in their words. Not blank.                          |
 | `start`   | no       | When a run starts. `{ "on": "asked" }` when absent.                        |
 | `limits`  | no       | How far one run may go.                                                    |
-| `steps`   | yes      | 1 to 200 steps, done in the order written.                                 |
+| `steps`   | yes      | 1 to 200 steps. Each waits for the one before it, or for its `after`.     |
 
 Every object accepts only the fields named here.
 
@@ -31,24 +31,39 @@ Every object accepts only the fields named here.
 | Field     | Default | Meaning                                                                                   |
 | --------- | ------- | ----------------------------------------------------------------------------------------- |
 | `repeats` | 3       | How many times refused work is done again before the person is asked. 1 to 100.           |
-| `minutes` | 60      | The longest a run may take. 1 to 10080.                                                   |
+| `deadline` |        | When a run must be done: a date with its offset, or a duration from its start. None when absent. |
 | `cost`    |         | The most one run may cost. More than 0.                                                   |
 | `month`   |         | The most all runs may cost together in a calendar month. More than 0.                     |
 
+## Deadlines
+
+A deadline is a date and time with its offset from UTC, as `2027-01-15T18:00-03:00` or `2027-01-15T21:00Z`, or a
+duration above zero, counted from the start: `P2W`, `P7D`, `PT48H`, `P1DT12H`, `PT30M`. No years or months.
+
 ## Steps
 
-| Field     | For              | Meaning                                                                   |
-| --------- | ---------------- | ------------------------------------------------------------------------- |
-| `id`      | every step       | 1 to 24 of `a` to `z`, `0` to `9` and `-`; unique; not `asked`.           |
-| `do`      | every step       | What to do, in words. Not blank.                                          |
-| `by`      | every step       | `agent`, `algorithm`, `person` or `plan`.                                 |
-| `proof`   | agent, algorithm | One proof or a list of 1 to 8. Required for an agent.                     |
-| `run`     | algorithm        | The command line. Required.                                               |
-| `on_fail` | algorithm        | `agent`: an agent fixes what made the command fail.                       |
-| `agent`   | agent            | A named agent the runner knows.                                           |
-| `model`   | agent            | A model the runner knows.                                                 |
-| `tools`   | agent            | Only these kinds: `read`, `write`, `commands`, `internet`, `screen`.      |
-| `plan`    | plan             | The name of another plan. Required.                                       |
+| Field      | For              | Meaning                                                                   |
+| ---------- | ---------------- | ------------------------------------------------------------------------- |
+| `id`       | every step       | 1 to 24 of `a` to `z`, `0` to `9` and `-`; unique; not `asked` or `item`. |
+| `do`       | every step       | What to do, in words. Not blank.                                          |
+| `by`       | every step       | `agent`, `algorithm`, `person` or `plan`.                                 |
+| `proof`    | every step       | One proof or a list of 1 to 8. Required for an agent, optional otherwise. |
+| `after`    | every step       | The earlier steps it waits for. The step before it when absent; `[]` for none. |
+| `deadline` | every step       | When it must be done, counted from when it starts.                        |
+| `choices`  | every step       | 2 or more answers it must give one of; none blank, none twice.            |
+| `when`     | every step       | `{ "id": "answer" }`: only when that step, which it waits for, gave that choice. |
+| `for_each` | every step       | A step it waits for: done once for each item of its answer, as `{{item}}`. |
+| `run`      | algorithm        | The command line. Required.                                               |
+| `on_fail`  | algorithm        | `agent`: an agent fixes what made the command fail.                       |
+| `agent`    | agent            | A named agent the runner knows.                                           |
+| `model`    | agent            | A model the runner knows.                                                 |
+| `tools`    | agent            | Only these kinds: `read`, `write`, `commands`, `internet`, `screen`.      |
+| `person`   | person           | An id, or a list of ids who deliver one answer together. The person who asked when absent. |
+| `plan`     | plan             | The name of another plan. Required. It gets `do` as `{{asked}}` and answers with its last step's answer. |
+
+References: `{{id}}`, `{{id.field}}` for a field of a JSON answer, `{{asked}}`, and `{{item}}` in a step with
+`for_each`. In `do` and `run` they name only steps the step waits for; a proof may also name its own step. A skipped
+step, or a missing field, gives an empty text.
 
 ## Proofs
 
@@ -57,7 +72,7 @@ Every object accepts only the fields named here.
 | `algorithm` | `run`                     | The command ends with 0.                                     |
 | `algorithm` | `needs`                   | Every need is met in the folder.                             |
 | `agent`     | `check`, `agent`, `model` | Another agent, which only reads, finds `check` true.         |
-| `person`    | `ask`                     | The person approves.                                         |
+| `person`    | `ask`, `person`           | The person, or whom `person` names, approves.                |
 
 ## Needs
 
@@ -75,7 +90,7 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 
 | Reason                 | The problem, and the fix                                                                          |
 | ---------------------- | ------------------------------------------------------------------------------------------------- |
-| `file.invalid`         | Not a plan: not JSON, another `$schema`, an unknown field or a wrong type. Fix the JSON, set `"$schema": "vpf/1"`, remove or correct the field. |
+| `file.invalid`         | Not a plan: not JSON, another `$schema`, an unknown field or a wrong type. Fix the JSON, set `"$schema": "vpf/1.1"`, remove or correct the field. |
 | `plan.wish`            | No wish. Write what the person wants.                                                             |
 | `plan.steps`           | No step, or more than 200. Write 1 to 200 steps, or split the work into plans.                   |
 | `start.days`           | A schedule has no day. Add one or more of `mon` to `sun`.                                         |
@@ -83,28 +98,36 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `start.minutes`        | `every` is set to 0. Use 1 or more.                                                               |
 | `start.paths`          | A start on files names no path. Add a path inside the folder.                                     |
 | `limits.repeats`       | Not 1 to 100. Pick a number in that range.                                                        |
-| `limits.minutes`       | Not 1 to 10080. Pick a number in that range.                                                      |
+| `limits.deadline`      | Not a date with its offset nor a duration above zero. Write `2027-01-15T18:00-03:00` or `P7D`.   |
 | `limits.cost`          | Not more than 0. Set a positive cost, or leave it out.                                            |
 | `limits.month`         | Not more than 0. Set a positive cost, or leave it out.                                            |
-| `step.id`              | A bad id. Use 1 to 24 of `a` to `z`, `0` to `9` and `-`, and never `asked`.                       |
+| `step.id`              | A bad id. Use 1 to 24 of `a` to `z`, `0` to `9` and `-`, and never `asked` or `item`.            |
 | `step.duplicate`       | Two steps share an id. Rename one, and the references to it.                                      |
 | `step.do`              | A step does not say what to do. Write it.                                                         |
 | `step.run`             | An algorithm has no `run`, or another step has one. Move the command to an algorithm's step.      |
 | `step.plan`            | A plan step names no plan, or another step names one. Fix `by` or `plan`.                         |
 | `step.agent`           | A step no agent does has `agent`, `model` or `tools`. Remove them, or make it an agent's step.    |
 | `step.on_fail`         | `on_fail` on a step that is not an algorithm. Remove it.                                          |
+| `step.person`          | `person` on a step that is not a person's, or a blank id, no id or an id twice. Fix the ids.    |
+| `step.after`           | `after` names a step not written before it, or one twice. Name earlier steps, once each.         |
+| `step.deadline`        | Not a date with its offset nor a duration above zero. Write `2027-01-15T18:00-03:00` or `P7D`.   |
+| `step.choices`         | Fewer than 2 choices, a blank one or one twice. Give 2 or more different answers.               |
+| `step.when`            | `when` is not one answer of a step it waits for that has that choice. Name one such step and one of its choices. |
+| `step.for_each`        | `for_each` names a step it does not wait for. Name an earlier step it waits for.                 |
 | `proof.missing`        | An agent's step has no proof. Add one: a command or needs first.                                  |
-| `proof.misplaced`      | A person's or a plan's step carries a proof. Remove it.                                           |
 | `proof.count`          | More than 8 proofs. Keep the 8 that matter most.                                                  |
 | `proof.algorithm`      | An algorithm's proof has neither `run` nor `needs`, or both. Keep exactly one.                    |
 | `proof.agent`          | An agent's proof has no `check`. Say what to look for.                                            |
 | `proof.same_agent`     | The step's agent judges its own work. Name another agent, or leave the proof's `agent` out.       |
 | `proof.fields`         | A proof has a field of another kind, such as `ask` on an agent's proof. Remove it.                |
+| `proof.person`         | A person's proof names a blank id, no id or an id twice. Fix the ids.                            |
 | `need.path`            | A need's path is blank or leaves the folder. Use a path inside it, without `/`, `\`, `C:` or `..` at its start or as a part. |
 | `need.at_least`        | `at_least` is 0. Use 1 or more, or leave it out.                                                  |
 | `need.files`           | A need of names does not say which files. Add `files`, a pattern.                                 |
 | `need.headings`        | A need of headings names no heading. Add at least one, not blank.                                 |
 | `reference.unknown`    | `{{name}}` names neither `asked` nor a step. Fix the id.                                          |
 | `reference.not_before` | `{{id}}` names its own step or a later one in `do` or `run`. Name an earlier step, or move it to a proof. |
+| `reference.not_waited` | `{{id}}` names an earlier step this step does not wait for. Add it to `after`.                    |
+| `reference.item`       | `{{item}}` in a step without `for_each`. Add `for_each`, or remove the reference.                |
 
-A runner may tell more problems of its own, such as an agent, model or plan it does not have.
+A runner may tell more problems of its own, such as an agent, model, plan or person it does not have.
