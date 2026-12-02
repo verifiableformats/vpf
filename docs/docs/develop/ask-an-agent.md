@@ -14,7 +14,15 @@ words. The agent reads the skill when the work calls for it.
 The [VPF MCP server](https://github.com/verifiableplanformat/mcp-server) gives any agent that speaks the
 [Model Context Protocol](https://modelcontextprotocol.io) four tools: `vpf_guide` for the rules, `vpf_examples` for
 plans to start from, `vpf_check` to find every problem, and `vpf_show` to tell a plan in words. None of them touches
-your files or the network. Add it to your agent's MCP servers:
+your files or the network.
+
+It is online, with no key and nothing to install. Add this address where your app or agent connects to MCP servers:
+
+```text
+https://verifiableplanformat.org/mcp
+```
+
+Or run it on your computer, with Node.js 20 or later:
 
 ```json
 {
