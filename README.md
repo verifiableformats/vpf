@@ -87,7 +87,8 @@ npm test
 
 They check that every example and valid case matches the schema, that the site's checker passes every conformance
 case, that the specification, the cases, the site and the skill name the same problems, that every plan the skill
-shows has no problem, and that the site builds with no broken link.
+shows has no problem, that the site builds with no broken link, and that the Worker answers `/mcp` and serves the
+site everywhere else.
 
 ## The site
 
@@ -95,7 +96,8 @@ The site is built with [VitePress](https://vitepress.dev) from the Markdown page
 `npm run docs:dev`, and build it with `npm run docs:build` into `docs/.vitepress/dist`. It is published at
 [verifiableplanformat.org](https://verifiableplanformat.org), with the JSON Schema at
 `/schema/vpf-1.schema.json` and an index for language models at `/llms.txt`. Cloudflare builds and serves it on every push to `main`, as
-`wrangler.jsonc` says, and Dependabot proposes updates to its tools once a month.
+`wrangler.jsonc` says, and Dependabot proposes updates to its tools once a month. The same Worker answers the
+[VPF MCP server](https://github.com/verifiableplanformat/mcp-server) at `/mcp` ([`worker/index.js`](worker/index.js)).
 
 ## Implementations
 

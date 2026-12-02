@@ -1,0 +1,38 @@
+// Checks the site's Worker: /mcp answers an MCP client, and every other address is the site's files.
+//
+// Run with `node tools/worker.mjs` after `npm ci`.
+
+import assert from "node:assert/strict";
+
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
+import worker from "../worker/index.js";
+
+const site = "https://verifiableplanformat.org";
+const asked = [];
+const env = {
+  ASSETS: {
+    fetch: async (request) => {
+      asked.push(new URL(request.url).pathname);
+      return new Response("the site", { status: 200 });
+    },
+  },
+};
+const fetchWorker = (input, init) => worker.fetch(new Request(input, init), env);
+
+const transport = new StreamableHTTPClientTransport(new URL(`${site}/mcp`), { fetch: fetchWorker });
+const client = new Client({ name: "vpf-site-check", version: "1.0.0" });
+await client.connect(transport);
+const { tools } = await client.listTools();
+assert.deepEqual(tools.map((tool) => tool.name).sort(), ["vpf_check", "vpf_examples", "vpf_guide", "vpf_show"]);
+await client.close();
+assert.deepEqual(asked, [], "/mcp must not reach the site's files");
+
+for (const path of ["/", "/docs/develop/ask-an-agent", "/schema/vpf-1.schema.json", "/mcpx"]) {
+  const answer = await fetchWorker(`${site}${path}`);
+  assert.equal(await answer.text(), "the site", path);
+}
+assert.deepEqual(asked, ["/", "/docs/develop/ask-an-agent", "/schema/vpf-1.schema.json", "/mcpx"]);
+
+console.log(`ok: /mcp answers with ${tools.length} tools, the rest is the site`);
