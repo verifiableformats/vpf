@@ -9,7 +9,8 @@ export const REASONS = {
   "file.invalid": "The file is not a plan in VPF 1.1.",
   "plan.wish": "The plan does not say what the person wishes.",
   "plan.steps": "The plan has no step, or more than 200.",
-  "start.days": "A schedule has no day.",
+  "start.days": "A schedule names no day of the week and no day of the month.",
+  "start.dates": "A day of the month is not 1 to 31, or is named twice.",
   "start.time": "A schedule's time is not HH:MM from 00:00 to 23:59.",
   "start.minutes": "A run every so many minutes is set to 0.",
   "start.paths": "A start on files names no path.",
@@ -51,7 +52,9 @@ const BY = ["agent", "algorithm", "person", "plan"];
 const PROVER = ["algorithm", "agent", "person"];
 const TOOLS = ["read", "write", "commands", "internet", "screen"];
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-const START = { asked: [], schedule: ["days", "time"], every: ["minutes"], files: ["paths"], request: [] };
+const START = { asked: [], schedule: ["days", "dates", "time"], every: ["minutes"], files: ["paths"], request: [] };
+/** The fields of a start that it may leave out. */
+const START_OPTIONAL = ["days", "dates"];
 const NEED = {
   files: { required: ["path"], optional: ["at_least"] },
   folder: { required: ["path"], optional: [] },
@@ -102,8 +105,14 @@ function shape(plan) {
     if (!isObject(start) || !has(START, start.on)) wrong.push("start.on is not a kind of start");
     else {
       only(start, ["on", ...START[start.on]], "start.");
-      const tests = { days: (v) => Array.isArray(v) && v.every((d) => DAYS.includes(d)), time: isText, minutes: isCount, paths: isTexts };
-      for (const key of START[start.on]) need(start, key, tests[key], "start.");
+      const tests = {
+        days: (v) => Array.isArray(v) && v.every((d) => DAYS.includes(d)),
+        dates: (v) => Array.isArray(v) && v.every(Number.isInteger),
+        time: isText,
+        minutes: isCount,
+        paths: isTexts,
+      };
+      for (const key of START[start.on]) (START_OPTIONAL.includes(key) ? may : need)(start, key, tests[key], "start.");
     }
   }
   if (has(plan, "limits")) {
@@ -207,14 +216,18 @@ const goodIds = (ids) => {
   return list.length > 0 && !list.some(blank) && new Set(list).size === list.length;
 };
 
+/** The ids of who does a step or a proof, as a list. */
+const idsOf = (ids) => (isText(ids) ? [ids] : Array.isArray(ids) ? ids : []);
+
 /** The texts of a step that may hold references: its work's, then its proofs'. */
 function texts(step) {
   const proofs = [];
   for (const proof of proofsOf(step)) {
-    proofs.push(proof.run, proof.check, proof.ask);
+    proofs.push(proof.run, proof.check, proof.ask, proof.agent, ...idsOf(proof.person));
     for (const item of proof.needs || []) proofs.push(item.path);
   }
-  return { work: [step.do, step.run].filter(isText), proofs: proofs.filter(isText) };
+  const work = [step.do, step.run, step.agent, ...idsOf(step.person)];
+  return { work: work.filter(isText), proofs: proofs.filter(isText) };
 }
 
 /** The problems of a plan given as text. */
@@ -242,7 +255,9 @@ export function check(text) {
 
   const start = plan.start || { on: "asked" };
   if (start.on === "schedule") {
-    if (start.days.length === 0) add(null, "start.days");
+    const dates = start.dates || [];
+    if ((start.days || []).length + dates.length === 0) add(null, "start.days");
+    if (dates.some((d) => d < 1 || d > 31) || new Set(dates).size !== dates.length) add(null, "start.dates");
     if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(start.time)) add(null, "start.time");
   }
   if (start.on === "every" && start.minutes === 0) add(null, "start.minutes");
