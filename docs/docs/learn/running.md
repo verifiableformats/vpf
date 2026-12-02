@@ -20,7 +20,7 @@ A run starts when someone asks for it, unless `start` says otherwise:
 | `on`       | A run starts                                                   |
 | ---------- | -------------------------------------------------------------- |
 | `asked`    | When someone asks for it.                                      |
-| `schedule` | On some days at a time, such as every Monday at 07:00.         |
+| `schedule` | On some days at a time: every Monday at 07:00, or on the 1st.   |
 | `every`    | Every so many minutes.                                         |
 | `files`    | When a file that matches one of the paths changes.             |
 | `request`  | When another program asks the runner.                          |

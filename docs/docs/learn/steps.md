@@ -21,8 +21,10 @@ waits for the one written before it.
 | `plan`      | Another plan, named in `plan`, runs as this step.          | Optional. Its own steps carry its proofs.         |
 
 A person's step goes to whoever asked for the run, unless `person` gives it to someone else: an id such as
-`"dra-lucia"`, or a list of ids, such as `["carlos", "marta"]`, who deliver one answer together. A plan's step gives the
-other plan its `do` as `{{asked}}`, and gets back the answer of that plan's last step, as a function does.
+`"dra-lucia"`, or a list of ids, such as `["carlos", "marta"]`, who deliver one answer together. The id can come from
+before: `"person": "{{item}}"` in a step with `for_each` gives each item to the person it names, so every guest confirms
+for themselves. A plan's step gives the other plan its `do` as `{{asked}}`, and gets back the answer of that plan's last
+step, as a function does.
 
 An agent's step may name the agent (`agent`), the model (`model`) and the only kinds of tools it may use (`tools`:
 `read`, `write`, `commands`, `internet`, `screen`). Give an agent only the tools the step needs.

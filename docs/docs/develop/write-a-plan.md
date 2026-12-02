@@ -39,7 +39,9 @@ Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can 
 | A step must be done by a time                | `deadline`: `"2027-01-15T18:00-03:00"`, or `"P7D"` from when it starts.   |
 | The path depends on an answer                | `choices` on the deciding step, `"when": { "kind": "employee" }` after it. |
 | The same work for each item of a list        | `for_each` with the step that gives the list, and `{{item}}` in the text. |
+| Each person of a list answers their own step  | `for_each` with the list of people, and `"person": "{{item}}"`.          |
 | The plan runs again every week               | `start`: `{ "on": "schedule", "days": ["mon"], "time": "08:00" }`.       |
+| The plan runs again every month              | `start`: `{ "on": "schedule", "dates": [1], "time": "08:00" }`.       |
 | The whole run must end by a time             | `limits.deadline`, as a step's deadline.                                 |
 
 [Steps](/docs/learn/steps) shows each one with an example.
