@@ -38,7 +38,8 @@ Every object accepts only the fields named here.
 ## Deadlines
 
 A deadline is a date and time with its offset from UTC, as `2027-01-15T18:00-03:00` or `2027-01-15T21:00Z`, or a
-duration above zero, counted from the start: `P2W`, `P7D`, `PT48H`, `P1DT12H`, `PT30M`. No years or months.
+duration above zero, counted from the start: `P2W`, `P7D`, `PT48H`, `P1DT12H`, `PT30M`. No years or months: write
+days, such as `P30D`. Write a date with the offset of the people it is for, such as `-03:00` in São Paulo; `Z` is UTC.
 
 ## Steps
 
@@ -51,7 +52,7 @@ duration above zero, counted from the start: `P2W`, `P7D`, `PT48H`, `P1DT12H`, `
 | `after`    | every step       | The earlier steps it waits for. The step before it when absent; `[]` for none. |
 | `deadline` | every step       | When it must be done, counted from when it starts.                        |
 | `choices`  | every step       | 2 or more answers it must give one of; none blank, none twice.            |
-| `when`     | every step       | `{ "id": "answer" }`: only when that step, which it waits for, gave that choice. |
+| `when`     | every step       | One key, the id of a step it waits for, and one of its choices: `{ "kind": "employee" }`. |
 | `for_each` | every step       | A step it waits for: done once for each item of its answer, as `{{item}}`. |
 | `run`      | algorithm        | The command line. Required.                                               |
 | `on_fail`  | algorithm        | `agent`: an agent fixes what made the command fail.                       |
@@ -72,7 +73,7 @@ step, or a missing field, gives an empty text.
 | `algorithm` | `run`                     | The command ends with 0.                                     |
 | `algorithm` | `needs`                   | Every need is met in the folder.                             |
 | `agent`     | `check`, `agent`, `model` | Another agent, which only reads, finds `check` true.         |
-| `person`    | `ask`, `person`           | The person, or whom `person` names, approves.                |
+| `person`    | `ask`, `person`           | The person, or whom `person` names, approves; any one of a list. |
 
 ## Needs
 
@@ -112,7 +113,7 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `step.after`           | `after` names a step not written before it, or one twice. Name earlier steps, once each.         |
 | `step.deadline`        | Not a date with its offset nor a duration above zero. Write `2027-01-15T18:00-03:00` or `P7D`.   |
 | `step.choices`         | Fewer than 2 choices, a blank one or one twice. Give 2 or more different answers.               |
-| `step.when`            | `when` is not one answer of a step it waits for that has that choice. Name one such step and one of its choices. |
+| `step.when`            | `when` is not one answer of a step it waits for that has that choice. Write `{ "kind": "employee" }`: the step's id, then its choice. |
 | `step.for_each`        | `for_each` names a step it does not wait for. Name an earlier step it waits for.                 |
 | `proof.missing`        | An agent's step has no proof. Add one: a command or needs first.                                  |
 | `proof.count`          | More than 8 proofs. Keep the 8 that matter most.                                                  |

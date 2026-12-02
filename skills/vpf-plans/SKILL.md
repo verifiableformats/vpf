@@ -60,15 +60,17 @@ a `by`:
 - `algorithm`: the command in `run` is the work; it passed when it ends with 0. `"on_fail": "agent"` puts an agent
   behind a failing command to fix it.
 - `person`: a person answers in words: the person who asked, or the ones `person` names (an id, or a list of ids
-  who deliver together). A proof is optional.
+  who deliver one answer together). A proof is optional.
 - `plan`: another plan, named in `plan`, runs as this step. It gets the step's `do` as `{{asked}}` and answers with
   its last step's answer. A proof is optional.
 
 Any step may also have:
 
 - `after`: the earlier steps it waits for. Steps that do not wait for each other run at the same time.
-- `deadline`: when it must be done; when it passes, the person decides.
-- `choices` (2 or more answers), and `when: { "id": "answer" }` on the steps for one answer of such a step.
+- `deadline`: when it must be done; when it passes, the person who asked decides. A date carries the offset of the
+  people it is for (`2027-01-15T18:00-03:00`); a duration has no years or months (`P30D`).
+- `choices` (2 or more answers), and `when` on the steps for one answer of such a step: one key, the id of that
+  step, and one of its choices, such as `"when": { "kind": "employee" }`.
 - `for_each: "id"`: done once for each item of that step's answer (JSON array or lines), with `{{item}}`.
 
 A text may name earlier answers: `{{id}}` is the answer of a step, `{{id.field}}` a field of a JSON answer, and
@@ -83,7 +85,8 @@ a proof may also name its own step.
    `{ "by": "algorithm", "needs": [...] }` passes when the folder holds what the needs name. Use exactly one of the two.
 2. `{ "by": "agent", "check": "..." }`: another agent, which only reads, finds `check` true. Its `agent` is never the
    step's own agent.
-3. `{ "by": "person", "ask": "..." }`: the person approves.
+3. `{ "by": "person", "ask": "..." }`: the person who asked approves, or the one `person` names; with a list of
+   ids, any one of them.
 
 A need is one of: `files` (`path` with `*`, optional `at_least` of 1 or more), `folder` (`path` exists and is not
 empty), `names` (the file `path` names each file matching `files`), `headings` (the page `path` has each heading with
