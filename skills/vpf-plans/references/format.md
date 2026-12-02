@@ -21,7 +21,7 @@ Every object accepts only the fields named here.
 | `on`       | Other fields     | A run starts                                                                   |
 | ---------- | ---------------- | ------------------------------------------------------------------------------ |
 | `asked`    |                  | When the person asks for it.                                                   |
-| `schedule` | `days`, `time`   | On `days` (one or more of `mon` to `sun`) at `time` (`HH:MM`, `00:00` to `23:59`). |
+| `schedule` | `days`, `dates`, `time` | On `days` (`mon` to `sun`) and `dates` (days of the month, 1 to 31; past a month's end, its last day) at `time` (`HH:MM`). At least one day. |
 | `every`    | `minutes`        | Every so many minutes, at least 1.                                             |
 | `files`    | `paths`          | When a file matching one of `paths` changes. At least one path not blank.     |
 | `request`  |                  | When another program asks the runner.                                          |
@@ -63,7 +63,9 @@ days, such as `P30D`. Write a date with the offset of the people it is for, such
 | `plan`     | plan             | The name of another plan. Required. It gets `do` as `{{asked}}` and answers with its last step's answer. |
 
 References: `{{id}}`, `{{id.field}}` for a field of a JSON answer, `{{asked}}`, and `{{item}}` in a step with
-`for_each`. In `do` and `run` they name only steps the step waits for; a proof may also name its own step. A skipped
+`for_each`. They may stand in `do`, `run`, `agent`, the ids of `person` (`"person": "{{item}}"` gives each item to its
+own person) and the texts of proofs, never in `model` or `tools`. In the work they name only steps the step waits
+for; a proof may also name its own step. A skipped
 step, or a missing field, gives an empty text.
 
 ## Proofs
@@ -94,7 +96,8 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `file.invalid`         | Not a plan: not JSON, another `$schema`, an unknown field or a wrong type. Fix the JSON, set `"$schema": "vpf/1.1"`, remove or correct the field. |
 | `plan.wish`            | No wish. Write what the person wants.                                                             |
 | `plan.steps`           | No step, or more than 200. Write 1 to 200 steps, or split the work into plans.                   |
-| `start.days`           | A schedule has no day. Add one or more of `mon` to `sun`.                                         |
+| `start.days`           | A schedule names no day. Add `days` (`mon` to `sun`) or `dates` (1 to 31).                        |
+| `start.dates`          | A day of the month is not 1 to 31, or is named twice. Fix the numbers.                           |
 | `start.time`           | A schedule's time is not `HH:MM`. Write it from `00:00` to `23:59`.                               |
 | `start.minutes`        | `every` is set to 0. Use 1 or more.                                                               |
 | `start.paths`          | A start on files names no path. Add a path inside the folder.                                     |

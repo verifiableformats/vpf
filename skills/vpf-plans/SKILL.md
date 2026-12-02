@@ -44,7 +44,8 @@ what proves it is done. The proof is written before the work, so whoever does th
 
 - `$schema` is always `"vpf/1.1"`. `wish` is what the person wants, in their words. `steps` holds 1 to 200 steps. Each
   waits for the one written before it, unless its `after` lists the steps it waits for.
-- `start` is optional: `asked` (the default), `schedule` with `days` and `time`, `every` with `minutes`, `files` with
+- `start` is optional: `asked` (the default), `schedule` with `days` (`mon` to `sun`) and/or `dates`
+  (days of the month, such as `[1]`) and `time`, `every` with `minutes`, `files` with
   `paths`, or `request` (another program starts it).
 - `limits` is optional: `repeats` (1 to 100, default 3), `deadline` (none by default), `cost` and `month` (more
   than 0). A deadline is a date with its offset (`2027-01-15T18:00-03:00`) or a duration (`P7D`, `PT2H`).
@@ -60,7 +61,8 @@ a `by`:
 - `algorithm`: the command in `run` is the work; it passed when it ends with 0. `"on_fail": "agent"` puts an agent
   behind a failing command to fix it.
 - `person`: a person answers in words: the person who asked, or the ones `person` names (an id, or a list of ids
-  who deliver one answer together). A proof is optional.
+  who deliver one answer together; `"{{item}}"` gives each item of a `for_each` to its own person). A proof is
+  optional.
 - `plan`: another plan, named in `plan`, runs as this step. It gets the step's `do` as `{{asked}}` and answers with
   its last step's answer. A proof is optional.
 
