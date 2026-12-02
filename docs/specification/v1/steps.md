@@ -52,6 +52,15 @@ specification gives an id no meaning, so that any runner can map it to the peopl
 
 An id MUST NOT be blank, and a list MUST name at least one id and no id twice.
 
+An id may come from what came before, as a [reference](./steps#references): `"{{item}}"` gives each item of a list
+to the person it names, and `"{{signer}}"` gives the step to the person an earlier step named.
+
+```json
+{ "id": "team",    "do": "List the people invited, one per line.", "by": "algorithm", "run": "cat team.txt" },
+{ "id": "confirm", "do": "Will you come on 2027-03-10?", "by": "person", "person": "{{item}}", "for_each": "team",
+  "choices": ["yes", "no"] }
+```
+
 ## Order
 
 A step starts when every step it waits for is done. Without `after`, a step waits for the step written before it,
@@ -122,8 +131,9 @@ A text of a step may name what came before it:
   in a plan run as a step, that step's `do` ([A plan's step](./running#a-plan-s-step)).
 - `{{item}}` is the item a step with `for_each` is done for, and `{{item.field}}` a field of it.
 
-Spaces inside the braces are ignored. The texts that may hold references are a step's `do` and `run`, and the `run`,
-`check` and `ask` of its proofs and the paths of their needs. A reference in `do` or `run` MUST name `asked` or a step
-this step waits for. A proof is asked after the work it proves, so a reference in a proof MAY also name its own step.
+Spaces inside the braces are ignored. The texts that may hold references are a step's `do`, `run`, `agent` and the ids
+of its `person`, and the `run`, `check`, `ask`, `agent` and the ids of `person` of its proofs and the paths of their
+needs. `model` and `tools` never hold references: what a step may use is written in the plan. A reference in the
+work of a step MUST name `asked` or a step this step waits for. A proof is asked after the work it proves, so a reference in a proof MAY also name its own step.
 `{{item}}` MAY appear only in a step with `for_each`. A runner fills each reference with the text it names before the
 text is used; a field that is not there, and a step that was skipped, give an empty text.

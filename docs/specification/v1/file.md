@@ -28,12 +28,15 @@ this version, and a checker MUST NOT read it as one.
 | `on`       | Other fields                    | A run starts                                                        |
 | ---------- | ------------------------------- | ------------------------------------------------------------------- |
 | `asked`    |                                 | When the person asks for it.                                        |
-| `schedule` | `days`, `time`                  | On these days at this time of day, where the runner runs.           |
+| `schedule` | `days`, `dates`, `time`         | On these days at this time of day, where the runner runs.           |
 | `every`    | `minutes`                       | Every so many minutes.                                              |
 | `files`    | `paths`                         | When a file of the folder that matches one of the paths changes.    |
 | `request`  |                                 | When another program asks the runner, in a way the runner defines.  |
 
-- `days` is a list of one or more of `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`.
+- `days` is a list of days of the week: `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`.
+- `dates` is a list of days of the month, whole numbers from 1 to 31, none twice. In a month that has no such day,
+  such as 31 in April, the run starts on the month's last day, and only once.
+- A schedule has `days`, `dates` or both, and names at least one day; a run starts on every day either names.
 - `time` is the time of day as `HH:MM`, from `00:00` to `23:59`.
 - `minutes` is a whole number of at least 1.
 - `paths` is a list of paths or patterns inside the folder, where `*` stands for any text within a name. At least one

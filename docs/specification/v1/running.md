@@ -27,6 +27,13 @@ step may be tried `limits.repeats` more times; if they say no, the run stops.
 Whenever this specification says the runner asks the person, it asks whoever asked for the run, even when the step is
 given to someone else: who gave the vision has the last word.
 
+## Who, from a reference
+
+When an `agent` or an id of `person` holds a [reference](./steps#references), the runner fills it before the step or
+the proof is given to anyone. If the text it gives is empty, or names an agent or a person the runner does not know,
+the runner MUST ask the person whom to give it to, or whether to stop. If the agent that judges a step is filled to the
+agent that did it, the runner MUST NOT let it judge, and asks the person the same way.
+
 ## Choices
 
 The answer of a step with `choices` MUST be one of them, once spaces at its ends are left out. A runner SHOULD offer a
