@@ -101,8 +101,10 @@ blank, no leading `/` or `\`, no drive like `C:`, no `..`.
 2. Split the work into steps a reader can follow. Use an algorithm wherever a command can do the work.
 3. For each agent's step, ask: what in the folder, or what command, would show this is done? Write that proof first,
    then an agent's check for what a command cannot see, then a person's approval where it matters.
-4. Use `start` and `limits` only when the person asks for them or the work clearly needs them.
-5. Check the plan, fix every problem, and check again until there is none.
+4. A test that must send work back to who did it is a proof of that work, not a step after it: refused work goes
+   back with the reasons, while a later command that fails only runs again.
+5. Use `start` and `limits` only when the person asks for them or the work clearly needs them.
+6. Check the plan, fix every problem, and check again until there is none.
 
 ## Checking a plan
 

@@ -62,8 +62,9 @@ days, such as `P30D`. Write a date with the offset of the people it is for, such
 | `person`   | person           | An id, or a list of ids who deliver one answer together. The person who asked when absent. |
 | `plan`     | plan             | The name of another plan. Required. It gets `do` as `{{asked}}` and answers with its last step's answer. |
 
-References: `{{id}}`, `{{id.field}}` for a field of a JSON answer, `{{asked}}`, and `{{item}}` in a step with
-`for_each`. They may stand in `do`, `run`, `agent`, the ids of `person` (`"person": "{{item}}"` gives each item to its
+References: `{{id}}`, `{{id.field}}` for a field of a JSON answer, `{{asked}}`, and `{{item}}` or `{{item.field}}` in
+a step with `for_each`. When each item has several things to say (a language and its reviewer), make the list JSON
+objects and write `{{item.lang}}`, `"person": "{{item.reviewer}}"`; never split it into two lists. They may stand in `do`, `run`, `agent`, the ids of `person` (`"person": "{{item}}"` gives each item to its
 own person) and the texts of proofs, never in `model` or `tools`. In the work they name only steps the step waits
 for; a proof may also name its own step. A skipped
 step, or a missing field, gives an empty text.
