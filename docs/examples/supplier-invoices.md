@@ -16,4 +16,4 @@ Every invoice that arrives in a folder is read, matched to its order and approve
 
 ## Why it is written this way
 
-The plan starts when a file arrives. Its limits keep each run under 20 minutes and its cost low, by run and by month. Another agent compares each line with its PDF.
+The plan starts when a file arrives. Its limits give each run 20 minutes and its cost low, by run and by month. Another agent compares each line with its PDF.
