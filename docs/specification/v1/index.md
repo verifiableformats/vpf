@@ -40,7 +40,8 @@ A program that runs a plan MUST keep these rules. The rest of this specification
 - **Runner**: a program that runs plans.
 - **Checker**: a program that tells whether a file is a plan that may run, and if not, why. A runner MUST check a plan
   before it runs it.
-- **Person**: whoever asked for the run and answers for it.
+- **Person**: whoever asked for the run and answers for it. A step may also be given to other people, by ids
+  ([People](./steps#people)); they do their steps, and the person keeps the last word.
 - **Agent**: a program that does work from instructions in words, such as one driven by a language model.
 - **Algorithm**: a command, run with no model.
 - **Folder**: the directory a run works in. Every path in a plan is inside it.

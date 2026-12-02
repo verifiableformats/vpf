@@ -5,20 +5,20 @@ This version may still change before it is published.
 :::
 
 A plan is one JSON text ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)), encoded in UTF-8. Its name SHOULD end in
-`.vpf.json`. Its JSON Schema is [`vpf-1.schema.json`](https://verifiableplanformat.org/schema/vpf-1.schema.json), kept in the repository at [`schema/vpf-1.schema.json`](https://github.com/verifiableplanformat/vpf/blob/main/schema/vpf-1.schema.json).
+`.vpf.json`. Its JSON Schema is [`vpf-1.1.schema.json`](https://verifiableplanformat.org/schema/vpf-1.1.schema.json), kept in the repository at [`schema/vpf-1.1.schema.json`](https://github.com/verifiableplanformat/vpf/blob/main/schema/vpf-1.1.schema.json).
 
 The file is one object:
 
 | Field     | Required | Meaning                                                                                   |
 | --------- | -------- | ----------------------------------------------------------------------------------------- |
-| `$schema` | yes      | Always the string `vpf/1`.                                                                |
+| `$schema` | yes      | Always the string `vpf/1.1`.                                                               |
 | `wish`    | yes      | What the person wants, in their words. Whoever does a step is told it.                    |
 | `start`   | no       | When a run starts ([Start](./file#start)). `{ "on": "asked" }` when absent.                         |
 | `limits`  | no       | How far one run may go ([Limits](./file#limits)).                                                     |
-| `steps`   | yes      | 1 to 200 steps ([Steps](./steps)), done in the order written.                                    |
+| `steps`   | yes      | 1 to 200 steps ([Steps](./steps)), done in the order [Running](./running#a-run) gives.             |
 
 Every object in a plan accepts only the fields this specification defines. A checker MUST refuse a field it does not
-define, so that a mistyped name is told and not passed over. A file whose `$schema` is not `vpf/1` is not a plan of
+define, so that a mistyped name is told and not passed over. A file whose `$schema` is not `vpf/1.1` is not a plan of
 this version, and a checker MUST NOT read it as one.
 
 ## Start
@@ -45,9 +45,27 @@ A runner that cannot start a run in some way MUST say so when it is given the pl
 
 `limits` is an object with these fields, all optional:
 
-| Field     | Default | Meaning                                                                                                  |
-| --------- | ------- | -------------------------------------------------------------------------------------------------------- |
-| `repeats` | 3       | How many times refused work may be done again before the person is asked whether to go on. 1 to 100.     |
-| `minutes` | 60      | The longest a run may take, in minutes. 1 to 10080 (a week).                                             |
-| `cost`    |         | The most one run may cost, in the currency the runner reports costs in. More than 0.                     |
-| `month`   |         | The most all runs of the plan may cost together in a calendar month, in the same currency. More than 0.  |
+| Field      | Default | Meaning                                                                                                  |
+| ---------- | ------- | -------------------------------------------------------------------------------------------------------- |
+| `repeats`  | 3       | How many times refused work may be done again before the person is asked whether to go on. 1 to 100.     |
+| `deadline` |         | When a run must be done ([Deadlines](./file#deadlines)), counted from when it starts. A run has no limit of time when absent. |
+| `cost`     |         | The most one run may cost, in the currency the runner reports costs in. More than 0.                     |
+| `month`    |         | The most all runs of the plan may cost together in a calendar month, in the same currency. More than 0.  |
+
+A run that waits holds nothing: it is kept as a record until its next step can go on ([Waiting](./running#waiting)).
+So a run may last as long as its steps take, and a plan limits its time only when it says so. What stops an agent that
+goes round in circles is `repeats` and `cost`, not time.
+
+## Deadlines
+
+A deadline is a text in one of two forms of [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html):
+
+- **A date and time**, as [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) writes it, with its offset from UTC:
+  `2027-01-15T18:00:00-03:00`, `2027-01-15T18:00-03:00` or `2027-01-15T21:00Z`. The seconds may be left out. The
+  date MUST exist.
+- **A duration**, counted from when the step or the run starts: `P` followed by weeks (`P2W`), or by days and a time
+  (`P7D`, `PT48H`, `P1DT12H`, `PT30M`, `PT45S`). Every number is a whole number, and the duration MUST be more than
+  zero. Years and months are not used, since their length varies: write days.
+
+A plan that runs many times SHOULD use durations, since a date passes. A runner SHOULD tell the person, before a run
+starts, of a date that has already passed.

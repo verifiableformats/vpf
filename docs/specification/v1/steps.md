@@ -6,18 +6,24 @@ This version may still change before it is published.
 
 A step is one object:
 
-| Field     | For                | Meaning                                                                                          |
-| --------- | ------------------ | ------------------------------------------------------------------------------------------------ |
-| `id`      | every step         | What the other steps call it: 1 to 24 of `a` to `z`, `0` to `9` and `-`, unique in the plan, and not `asked`. |
-| `do`      | every step         | What to do, in words. Not blank.                                                                  |
-| `by`      | every step         | Who does it: `agent`, `algorithm`, `person` or `plan`.                                             |
-| `proof`   | see [Proofs](./proofs) | What proves the work: one proof, or a list of 1 to 8 asked in order. All MUST pass.               |
-| `run`     | `algorithm` only   | The command line. Required for an algorithm.                                                      |
-| `on_fail` | `algorithm` only   | `agent`: an agent is put behind the command ([An algorithm's step](./running#an-algorithm-s-step)).                                        |
-| `agent`   | `agent` only       | A named agent, from those the runner knows. Any agent the runner chooses when absent.             |
-| `model`   | `agent` only       | The model the agent uses, by a name the runner knows. The runner's default when absent.            |
-| `tools`   | `agent` only       | The only kinds of tools the agent may use ([Kinds of tools](./steps#kinds-of-tools)). Every kind when absent.                  |
-| `plan`    | `plan` only        | The name of another plan, which runs as this step. Required for a plan.                           |
+| Field      | For                | Meaning                                                                                          |
+| ---------- | ------------------ | ------------------------------------------------------------------------------------------------ |
+| `id`       | every step         | What the other steps call it: 1 to 24 of `a` to `z`, `0` to `9` and `-`, unique in the plan, and neither `asked` nor `item`. |
+| `do`       | every step         | What to do, in words. Not blank.                                                                  |
+| `by`       | every step         | Who does it: `agent`, `algorithm`, `person` or `plan`.                                             |
+| `proof`    | see [Proofs](./proofs) | What proves the work: one proof, or a list of 1 to 8 asked in order. All MUST pass.               |
+| `after`    | any step           | The steps it waits for ([Order](./steps#order)). The step written before it when absent.           |
+| `deadline` | any step           | When it must be done ([Deadlines](./file#deadlines)), counted from when it starts. None when absent. |
+| `choices`  | any step           | The answers it may give: 2 or more texts, none blank and none twice ([Choices](./steps#choices)).  |
+| `when`     | any step           | The one answer of an earlier step it is for, as `{ "id": "answer" }` ([Choices](./steps#choices)). |
+| `for_each` | any step           | An earlier step whose answer is a list: this step is done once for each item ([Each item](./steps#each-item)). |
+| `run`      | `algorithm` only   | The command line. Required for an algorithm.                                                      |
+| `on_fail`  | `algorithm` only   | `agent`: an agent is put behind the command ([An algorithm's step](./running#an-algorithm-s-step)).                                        |
+| `agent`    | `agent` only       | A named agent, from those the runner knows. Any agent the runner chooses when absent.             |
+| `model`    | `agent` only       | The model the agent uses, by a name the runner knows. The runner's default when absent.            |
+| `tools`    | `agent` only       | The only kinds of tools the agent may use ([Kinds of tools](./steps#kinds-of-tools)). Every kind when absent.                  |
+| `person`   | `person` only      | Who does it: the id of a named person, or a list of ids ([People](./steps#people)). The person when absent. |
+| `plan`     | `plan` only        | The name of another plan, which runs as this step. Required for a plan.                           |
 
 ## Who does a step
 
@@ -25,11 +31,74 @@ A step is one object:
   measure of its own work.
 - `algorithm`: the command in `run` is the work. It did its work when it ended with the exit code 0. Its step MAY
   carry proofs; the command ending with 0 is always the first.
-- `person`: the person is asked what `do` says and answers with a text. A person's step MUST NOT carry a proof: their
-  word stands.
-- `plan`: another plan runs as this step. Its own steps carry its proofs, so this step MUST NOT carry one. How a
-  runner finds a plan by its name is the runner's own; a runner that reads plans from a folder SHOULD find the plan
-  `name` in the file `name.vpf.json`.
+- `person`: a person is asked what `do` says and answers with a text. Their step MAY carry proofs.
+- `plan`: another plan runs as this step ([A plan's step](./running#a-plan-s-step)). Its own steps carry its proofs,
+  and this step MAY carry more, asked when that plan is done. How a runner finds a plan by its name is the runner's
+  own; a runner that reads plans from a folder SHOULD find the plan `name` in the file `name.vpf.json`.
+
+Every step may carry proofs, and only an agent's step must. A person answers for their word and a command's exit code
+is a fact, but an agent neither answers for its word nor gives a fact, so its work is always proven.
+
+## People
+
+`person` names who does a person's step, by ids the runner knows: a name, an address or an id of its own. The
+specification gives an id no meaning, so that any runner can map it to the people it knows.
+
+- One id, such as `"dra-lucia"`, gives the step to that person.
+- A list of ids, such as `["carlos", "marta"]`, gives the step to all of them together. They deliver one answer, and
+  the first answer any of them gives is the answer of the step. Work that each of them does apart is written as a step
+  for each.
+- Without `person`, the step is the person's own: whoever asked for the run.
+
+An id MUST NOT be blank, and a list MUST name at least one id and no id twice.
+
+## Order
+
+A step starts when every step it waits for is done. Without `after`, a step waits for the step written before it,
+and the first step waits for none: a plan with no `after` is done in the order written.
+
+`after` lists the ids of the steps it waits for. Each MUST be a step written before it, named once. `after: []` waits
+for none, so the step starts when the run starts. Steps that wait for none of each other run at the same time:
+
+```json
+{ "id": "site",   "do": "Build the pages.", "by": "person", "after": ["brief"] },
+{ "id": "api",    "do": "Build the API.",   "by": "person", "after": ["brief"] },
+{ "id": "launch", "do": "Launch the site.", "by": "person", "after": ["site", "api"] }
+```
+
+A step waits for the steps it names, and for every step those wait for, and so on. Since a step names only steps
+written before it, no step waits for itself, and the order written is always an order the steps may be done in.
+
+## Choices
+
+A step with `choices` answers with exactly one of them. A step with `when` is for one answer of an earlier step:
+
+```json
+{ "id": "kind",       "do": "Employee or contractor?", "by": "person", "choices": ["employee", "contractor"] },
+{ "id": "employee",   "do": "Write the contract.",     "by": "person", "when": { "kind": "employee" } },
+{ "id": "contractor", "do": "Fill the agreement.",     "by": "algorithm", "run": "fill-agreement", "when": { "kind": "contractor" } }
+```
+
+`when` names one step, which MUST be a step this step waits for and MUST have `choices`, and one answer, which MUST
+be one of them. A step is done only when that step gave that answer; otherwise it is skipped
+([Skipped steps](./running#skipped-steps)). Every step on a path carries the same `when`. Since a step gives one
+answer, only one path is taken; when more than one thing may be true at once, it is a list, and each item is done with
+`for_each`.
+
+## Each item
+
+A step with `for_each` is done once for each item of the answer of the step it names, which MUST be a step this step
+waits for. In its texts, `{{item}}` is the item it is done for. The items are done at the same time, and each one is
+proven, refused and done again on its own ([Each item](./running#each-item)).
+
+```json
+{ "id": "pages",     "do": "List the help pages, one per line.", "by": "algorithm", "run": "ls help/en" },
+{ "id": "translate", "do": "Translate help/en/{{item}} to help/es/{{item}}.", "by": "agent", "for_each": "pages",
+  "proof": { "by": "algorithm", "needs": [{ "need": "files", "path": "help/es/{{item}}" }] } }
+```
+
+A list that only a command needs is better a loop in the command: `for_each` is for items that each need someone, a
+proof or a place in the record of the run.
 
 ## Kinds of tools
 
@@ -48,9 +117,13 @@ A runner MUST NOT give an agent a tool of a kind its step does not list, when th
 A text of a step may name what came before it:
 
 - `{{id}}` is the answer of the earlier step `id`.
-- `{{asked}}` is what the run was started with: the person's words when asked, or what the starting event carried.
+- `{{id.field}}` is a field of that answer, when the answer is a JSON object. A field of a field is `{{id.field.field}}`.
+- `{{asked}}` is what the run was started with: the person's words when asked, what the starting event carried, or,
+  in a plan run as a step, that step's `do` ([A plan's step](./running#a-plan-s-step)).
+- `{{item}}` is the item a step with `for_each` is done for, and `{{item.field}}` a field of it.
 
 Spaces inside the braces are ignored. The texts that may hold references are a step's `do` and `run`, and the `run`,
 `check` and `ask` of its proofs and the paths of their needs. A reference in `do` or `run` MUST name `asked` or a step
-written before the one it is in. A proof is asked after the work it proves, so a reference in a proof MAY also name
-its own step. A runner fills each reference with the text it names before the text is used.
+this step waits for. A proof is asked after the work it proves, so a reference in a proof MAY also name its own step.
+`{{item}}` MAY appear only in a step with `for_each`. A runner fills each reference with the text it names before the
+text is used; a field that is not there, and a step that was skipped, give an empty text.

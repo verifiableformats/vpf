@@ -30,7 +30,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parent.parent
-SCHEMA = ROOT / "schema" / "vpf-1.schema.json"
+SCHEMA = ROOT / "schema" / "vpf-1.1.schema.json"
 DOCS = ROOT / "docs"
 SPEC_DIR = DOCS / "specification" / "v1"
 SPEC = SPEC_DIR / "problems.md"
