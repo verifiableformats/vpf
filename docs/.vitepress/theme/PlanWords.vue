@@ -26,7 +26,8 @@ const steps = computed(() => words(props.plan));
         <small>Who does it</small>
         <span>
           {{ step.who }}<template v-if="step.run"> runs <code>{{ step.run }}</code></template
-          ><template v-if="step.plan">: the plan <code>{{ step.plan }}</code></template>
+          ><template v-if="step.plan">: the plan <code>{{ step.plan }}</code></template
+          ><template v-if="step.asked">, asked “{{ step.asked }}”</template>
         </span>
       </div>
       <div class="vpf-row vpf-p">

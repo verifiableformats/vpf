@@ -70,7 +70,10 @@ function proofWords(proof) {
   if (proof.by === "algorithm") {
     return { says: "These must be there:", code: (proof.needs || []).map((need) => need.path).join(", ") };
   }
-  if (proof.by === "agent") return { says: "Another agent must find this true:", quote: proof.check };
+  if (proof.by === "agent") {
+    const web = Array.isArray(proof.tools) && proof.tools.includes("internet");
+    return { says: `Another agent${web ? ", which may read the web," : ""} must find this true:`, quote: proof.check };
+  }
   // Any one of a group answers for all.
   const who = proof.person === undefined ? "The person who asked" : names(proof.person, "or");
   return blank(proof.ask) ? { says: `${who} approves.` } : { says: `${who} answers yes to:`, quote: proof.ask };
@@ -94,6 +97,7 @@ export function words(plan) {
       when: whenWords(step, Array.isArray(step.after) ? step.after : n > 0 ? [plan.steps[n - 1].id] : []),
       run: step.by === "algorithm" ? step.run : undefined,
       plan: step.by === "plan" ? step.plan : undefined,
+      asked: step.by === "plan" && !blank(step.asked) ? step.asked : undefined,
       proofs,
       none: proofs.length ? undefined : NONE[step.by],
       behind: step.on_fail === "agent" ? BEHIND : undefined,
