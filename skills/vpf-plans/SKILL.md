@@ -105,7 +105,9 @@ blank, no leading `/` or `\`, no drive like `C:`, no `..`.
 ## Writing a plan
 
 1. Write the person's wish in their own words.
-2. Split the work into steps a reader can follow. Use an algorithm wherever a command can do the work.
+2. Split the work into steps a reader can follow. Use an algorithm wherever a command can do the work. Let work that
+   does not need the step before start sooner with `after`, such as the quotes for the next stage while this one is
+   built.
 3. For each agent's step, ask: what in the folder, or what command, would show this is done? Write that proof first,
    then an agent's check for what a command cannot see, then a person's approval where it matters.
 4. Any check of a step's work, by a test, an agent or a person ("check it works before it counts as done", "she
@@ -114,7 +116,9 @@ blank, no leading `/` or `\`, no drive like `C:`, no `..`.
    tries the site once it is live), give that step's proof `"back_to": ["fix"]`, so a "no" goes back to the work.
    Use `choices` to pick a path, not to approve: a "no" only skips the steps of "yes", and the steps that do not wait
    for them go on.
-5. Use `start` and `limits` only when the person asks for them or the work clearly needs them.
+5. Use `start` and `limits` only when the person asks for them or the work clearly needs them. A schedule starts the
+   whole plan again each time; it is not a reminder. "Know each day what to do" needs no field: `after` and
+   `not_before` say when each step may start, and the runner shows the steps of the day.
 6. When the later work is not known yet (a building, a long project), write the steps known now. A plan may change
    while it runs: a new version that passes the check and that the person who asked approves. Steps already done
    stay as they were, and steps not started may change, be added or be left out.

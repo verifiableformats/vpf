@@ -45,6 +45,7 @@ Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can 
 | The path depends on an answer                | `choices` on the deciding step, `"when": { "kind": "employee" }` after it. |
 | The same work for each item of a list        | `for_each` with the step that gives the list, and `{{item}}` in the text. |
 | Each person of a list answers their own step  | `for_each` with the list of people, and `"person": "{{item}}"`.          |
+| You want to know each day what to do          | Nothing more: `after` and `not_before` say when each step may start. Not `start`. |
 | The plan runs again every week               | `start`: `{ "on": "schedule", "days": ["mon"], "time": "08:00" }`.       |
 | The plan runs again every month              | `start`: `{ "on": "schedule", "dates": [1], "time": "08:00" }`.       |
 | The whole run must end by a time             | `limits.deadline`, as a step's deadline.                                 |
