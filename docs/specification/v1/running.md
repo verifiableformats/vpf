@@ -94,7 +94,8 @@ the step's own proofs. Without `on_fail`, a refused command is run again as it i
 ## A plan's step
 
 The plan a step names is run in the same folder, so the files each makes are the other's. In it, `{{asked}}` is the
-step's `do`, with its references filled, as an argument is given to a function. Its answer, as a function returns, is
+step's `asked`, or its `do` when absent, with its references filled, as an argument is given to a function: a step
+that opens accounts for `{{pick}}` asks the plan `"{{pick}}"`, the name alone. Its answer, as a function returns, is
 the answer of its last step. The limits of the plan that called it hold over it too.
 
 ## Waiting

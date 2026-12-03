@@ -25,6 +25,7 @@ A step is one object:
 | `tools`    | `agent` only       | The only kinds of tools the agent may use ([Kinds of tools](./steps#kinds-of-tools)). Every kind when absent.                  |
 | `person`   | `person` only      | Who does it: the id of a named person, or a list of ids ([People](./steps#people)). The person when absent. |
 | `plan`     | `plan` only        | The name of another plan, which runs as this step. Required for a plan.                           |
+| `asked`    | `plan` only        | What the step asks the plan it names: its `{{asked}}`. Not blank. The step's `do` when absent.     |
 
 ## Who does a step
 
@@ -33,8 +34,9 @@ A step is one object:
 - `algorithm`: the command in `run` is the work. It did its work when it ended with the exit code 0. Its step MAY
   carry proofs; the command ending with 0 is always the first.
 - `person`: a person is asked what `do` says and answers with a text. Their step MAY carry proofs.
-- `plan`: another plan runs as this step ([A plan's step](./running#a-plan-s-step)). Its own steps carry its proofs,
-  and this step MAY carry more, asked when that plan is done. How a runner finds a plan by its name is the runner's
+- `plan`: another plan runs as this step ([A plan's step](./running#a-plan-s-step)), asked what `asked` says, or
+  what `do` says when it is absent. Its own steps carry its proofs, and this step MAY carry more, asked when that plan
+  is done. How a runner finds a plan by its name is the runner's
   own; a runner that reads plans from a folder SHOULD find the plan `name` in the file `name.vpf.json`.
 
 Every step may carry proofs, and only an agent's step must. A person answers for their word and a command's exit code
@@ -133,7 +135,8 @@ proof or a place in the record of the run.
 | `internet` | Reach the web.                                     |
 | `screen`   | See and use the computer's screen, mouse and keys. |
 
-A runner MUST NOT give an agent a tool of a kind its step does not list, when the step lists kinds.
+A runner MUST NOT give an agent a tool of a kind its step does not list, when the step lists kinds. The agent that
+proves a step only reads: it may have `read`, and `internet` when its proof lists it ([Proofs](./proofs)).
 
 ## References
 
@@ -142,11 +145,11 @@ A text of a step may name what came before it:
 - `{{id}}` is the answer of the earlier step `id`.
 - `{{id.field}}` is a field of that answer, when the answer is a JSON object. A field of a field is `{{id.field.field}}`.
 - `{{asked}}` is what the run was started with: the person's words when asked, what the starting event carried, or,
-  in a plan run as a step, that step's `do` ([A plan's step](./running#a-plan-s-step)).
+  in a plan run as a step, that step's `asked`, or its `do` when absent ([A plan's step](./running#a-plan-s-step)).
 - `{{item}}` is the item a step with `for_each` is done for, and `{{item.field}}` a field of it.
 
-Spaces inside the braces are ignored. The texts that may hold references are a step's `do`, `run`, `agent` and the ids
-of its `person`, and the `run`, `check`, `ask`, `agent` and the ids of `person` of its proofs and the paths of their
+Spaces inside the braces are ignored. The texts that may hold references are a step's `do`, `run`, `agent`, `asked` and
+the ids of its `person`, and the `run`, `check`, `ask`, `agent` and the ids of `person` of its proofs and the paths of their
 needs. `model` and `tools` never hold references: what a step may use is written in the plan. A reference in the
 work of a step MUST name `asked` or a step this step waits for. A proof is asked after the work it proves, so a reference in a proof MAY also name its own step.
 `{{item}}` MAY appear only in a step with `for_each`. A runner fills each reference with the text it names before the

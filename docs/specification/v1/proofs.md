@@ -10,13 +10,15 @@ A proof is one object, whose `by` says who proves:
 | ----------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
 | `algorithm` | `run`                     | The command ends with 0. What it wrote is the points against the work.                               |
 | `algorithm` | `needs`                   | Everything the needs name is in the folder ([Needs](./proofs#needs)). No model is asked.                         |
-| `agent`     | `check`, `agent`, `model` | Another agent finds what `check` says true of the work.                                              |
+| `agent`     | `check`, `agent`, `model`, `tools` | Another agent finds what `check` says true of the work.                                     |
 | `person`    | `ask`, `person`           | A person approves: the one `person` names, or the person when absent. They are asked what `ask` says, or what the step does when `ask` is absent. |
 
 - A proof by an algorithm has exactly one of `run` and `needs`.
 - A proof by an agent MUST have a `check` that is not blank. Its `agent`, when given, MUST NOT be the `agent` of its
   step. The agent that proves sees the step, its answer and the folder, and only reads: a runner MUST NOT let it
-  change the folder.
+  change the folder. Its `tools` are the only kinds it may use, of `read` and `internet` ([Kinds of
+  tools](./steps#kinds-of-tools)), so that it can open the sources the work cites; `read` alone when absent.
+  A runner SHOULD also tell it the proofs that passed before it and the files the work changed.
 - A proof by a person may have an `ask` and a `person`, written as a step's `person` is ([People](./steps#people)).
   A list of ids is approved when any of them approves.
 - A proof MUST NOT carry a field of another kind of proof.

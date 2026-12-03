@@ -31,7 +31,7 @@ A checker MUST find each of these problems:
 | `step.duplicate`       | Two steps have the same id.                                                                |
 | `step.do`              | A step does not say what to do.                                                            |
 | `step.run`             | An algorithm has no command, or a step done by someone else has one.                       |
-| `step.plan`            | A step done by a plan names none, or a step done by someone else names one.                |
+| `step.plan`            | A step done by a plan names none, or a step done by someone else names one or says what it asks one; or what a plan's step asks is blank. |
 | `step.agent`           | A step no agent does chooses an agent, a model or tools.                                   |
 | `step.on_fail`         | A step that is not done by an algorithm has someone behind it.                             |
 | `step.person`          | A step that is not a person's names a person, or names a blank id, no id or an id twice.   |
@@ -47,6 +47,7 @@ A checker MUST find each of these problems:
 | `proof.agent`          | A proof by an agent does not say what to look for.                                         |
 | `proof.same_agent`     | The agent that does a step is the one that judges it.                                      |
 | `proof.fields`         | A proof has a field of another kind of proof.                                              |
+| `proof.tools`          | The agent that proves is given a kind of tool other than `read` and `internet`.            |
 | `proof.person`         | A proof by a person names a blank id, no id or an id twice.                                |
 | `proof.back_to`        | `back_to` names no step, a step twice, or a step its step does not wait for, or is in a step done for each item. |
 | `need.path`            | A need has no path, or its path is outside the folder.                                     |
