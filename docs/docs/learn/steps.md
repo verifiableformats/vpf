@@ -62,6 +62,29 @@ whether to wait more, go on without the step, or stop. A step with no deadline t
 - A duration counts weeks, days, hours, minutes and seconds (`P2W`, `P30D`, `PT2H`), never years or months, since their
   length varies.
 
+## Not before
+
+`not_before` holds a step back, written as a deadline is. A date is the soonest it may start, for what is booked: the
+mason comes on the 10th. A duration is a wait after the steps it waits for: concrete cures for a week before the walls
+go up.
+
+```json
+{ "id": "slab",  "do": "Pour the slab.", "by": "person", "person": "mason" },
+{ "id": "walls", "do": "Raise the walls of the second floor.", "by": "person", "person": "mason",
+  "not_before": "P7D", "deadline": "P15D" }
+```
+
+If the slab is late, the walls move with it. That is why a plan used again, for the next building, should wait with
+durations, and keep dates for what is already booked. Each day, the steps that may start are those whose steps are
+done and whose time has come.
+
+## Plans that grow
+
+Much work is found as it goes. Write the steps known now: a plan may change while it runs. The new version must pass
+the check, and the person who asked approves it; an agent may propose one, never approve it. Steps already done stay
+as they were, and the steps not started may change, be added or be left out. To do better next time, change the
+plan's file: each run keeps the version it followed.
+
 ## Choices
 
 A step can answer with one of its `choices`, and the steps after it can be for one answer, with `when`. Its one key is

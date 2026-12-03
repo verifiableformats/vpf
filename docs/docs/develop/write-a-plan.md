@@ -40,6 +40,8 @@ Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can 
 | The check is a step of its own                | Its proof with `"back_to": ["fix"]`, so a "no" goes back to the work.      |
 | Steps can happen at the same time            | `after` on each, naming what it waits for.                               |
 | A step must be done by a time                | `deadline`: `"2027-01-15T18:00-03:00"`, or `"P7D"` from when it starts.   |
+| A step may not start before a day or a wait  | `not_before`: `"2027-03-10T07:00-03:00"`, or `"P7D"` after what it waits for. |
+| The later steps are found as the work goes   | Write the steps known now; a new version may add more while it runs.      |
 | The path depends on an answer                | `choices` on the deciding step, `"when": { "kind": "employee" }` after it. |
 | The same work for each item of a list        | `for_each` with the step that gives the list, and `{{item}}` in the text. |
 | Each person of a list answers their own step  | `for_each` with the list of people, and `"person": "{{item}}"`.          |
