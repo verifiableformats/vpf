@@ -3,6 +3,7 @@
 // Run with `node tools/worker.mjs` after `npm ci`.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -26,6 +27,9 @@ const client = new Client({ name: "vpf-site-check", version: "1.0.0" });
 await client.connect(transport);
 const { tools } = await client.listTools();
 assert.deepEqual(tools.map((tool) => tool.name).sort(), ["vpf_check", "vpf_examples", "vpf_guide", "vpf_show"]);
+const plan = readFileSync(new URL("../conformance/plans/valid-back-to.vpf.json", import.meta.url), "utf8");
+const checked = await client.callTool({ name: "vpf_check", arguments: { plan } });
+assert.deepEqual(checked.structuredContent, { mayRun: true, problems: [] }, "/mcp must check plans of VPF 1.1");
 await client.close();
 assert.deepEqual(asked, [], "/mcp must not reach the site's files");
 
