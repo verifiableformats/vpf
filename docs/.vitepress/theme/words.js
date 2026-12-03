@@ -63,7 +63,10 @@ function proofWords(proof) {
 /** The steps of a plan, in words. */
 export function words(plan) {
   return (plan.steps || []).map((step, n) => {
-    const proofs = proofsOf(step).map(proofWords);
+    const proofs = proofsOf(step).map((proof) => {
+      const back = Array.isArray(proof.back_to) && proof.back_to.length ? proof.back_to : undefined;
+      return back ? { ...proofWords(proof), back: `If it refuses, the work may go back to ${names(back, "or")}.` } : proofWords(proof);
+    });
     return {
       n: n + 1,
       id: step.id,
