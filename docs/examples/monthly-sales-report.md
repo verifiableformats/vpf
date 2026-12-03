@@ -17,3 +17,4 @@ A command exports the month's sales, an agent writes the report, and a command s
 ## Why it is written this way
 
 Three proofs stand before the report is sent: the file is there, another agent finds every number right, and a person says it is ready. The export has an agent behind it, so a failing command gets fixed and run again.
+The last step keeps the report, so next month's report can say what changed from a file the check can read.

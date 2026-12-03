@@ -16,4 +16,5 @@ Tests, release notes and a tag, for the version named when the run starts.
 
 ## Why it is written this way
 
-The tests have an agent behind them. The notes are proven by a command and by another agent that compares them with the commits.
+The tests have an agent behind them, and its fix must be committed (`git diff --quiet HEAD`), so the release is tagged with the fix in it.
+A command lists the commits in a file, so the agent that checks the notes can read them without running anything.

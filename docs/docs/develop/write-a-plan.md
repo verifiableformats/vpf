@@ -62,6 +62,9 @@ Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can 
 - **Make every proof something the work can pass.** Say what is compared with what, and give the work what the check
   asks for: “every fact about the applicant is in the application” can pass, “every reason is in the application”
   cannot, since a fit always compares with the role.
+- **Put in a file what a checking agent must compare with.** It only reads, and opens the web when its proof gives it
+  `internet`. When the check needs what a command finds out, such as the commits since the last tag, let an algorithm
+  step write it to a file first.
 - **Prove with what stood before.** A file the work must leave, a command that already exists, a person who asked.
 - **Keep a person at the end of what matters.** A step that sends, pays or publishes is better after a person's yes.
 - **Give an agent only the tools it needs.** A writer needs `read` and `write`, not `internet`.

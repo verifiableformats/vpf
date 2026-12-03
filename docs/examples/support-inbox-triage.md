@@ -16,4 +16,5 @@ Every 30 minutes, new support messages are labelled and an answer is drafted for
 
 ## Why it is written this way
 
+The work names `support/labels.md` and `help/`, the file the `names` need reads and the pages the check compares with.
 The `names` need proves that every message got a label. A person sends the answers, so nothing reaches a customer without a yes.

@@ -113,7 +113,8 @@ blank, no leading `/` or `\`, no drive like `C:`, no `..`.
    then an agent's check for what a command cannot see, then a person's approval where it matters. Write a check a
    careful reader can find true from what it can see: say what is compared with what ("every fact about the
    applicant is in the application"), and give the work what the check asks for, such as the examples or sources it
-   must use.
+   must use. A checking agent only reads: when it must compare with what a command finds out (the commits since the
+   last tag), let an algorithm step write that to a file first.
 4. Any check of a step's work, by a test, an agent or a person ("check it works before it counts as done", "she
    approves before we close it"), is a proof of that step, not a step after it: refused work goes back with the
    reasons, while a later step that says no sends nothing back. When the check must be a step of its own (someone
