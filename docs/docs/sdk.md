@@ -14,11 +14,22 @@ command: `vpf check` tells every problem of a plan, and `vpf show` says the plan
 | TypeScript | [typescript-sdk](https://github.com/verifiableplanformat/typescript-sdk), `@verifiableplanformat/vpf` |
 | Python     | [python-sdk](https://github.com/verifiableplanformat/python-sdk), `verifiableplanformat`           |
 
-All three are at version 0.1 and are not published yet.
+Install the one for your language. Each gives the same `vpf` command:
 
 ```sh
-vpf check plan.vpf.json   # every problem; ends with 1 when the plan may not run
-vpf show plan.vpf.json    # the plan in words: what to do, who does it and what proves it
+# Rust
+cargo install vpf-cli
+# TypeScript, or run it once with npx -y @verifiableplanformat/vpf
+npm install -g @verifiableplanformat/vpf
+# Python
+pip install verifiableplanformat
+```
+
+```sh
+# Every problem; ends with 1 when the plan may not run
+vpf check plan.vpf.json
+# The plan in words: what to do, who does it and what proves it
+vpf show plan.vpf.json
 ```
 
 ## Runners
@@ -29,9 +40,10 @@ vpf show plan.vpf.json    # the plan in words: what to do, who does it and what 
 | [Plenior](https://plenior.dev)                           | A workspace for agents that reads, checks and runs VPF plans.                                  |
 
 The reference runner reaches agents through one command line: it gives the command the prompt and reads its answer,
-so any agent can do a step or prove one. It is at version 0.1 and is not published yet.
+so any agent can do a step or prove one. Install it from its repository, with Rust:
 
 ```sh
+cargo install --git https://github.com/verifiableplanformat/runner
 vpf-run plan.vpf.json --agent "your-agent-command" --asked "March"
 ```
 
