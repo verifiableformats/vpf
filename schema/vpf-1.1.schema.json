@@ -87,6 +87,7 @@
         },
         "after": { "type": "array", "items": { "type": "string" }, "description": "The steps it waits for." },
         "deadline": { "$ref": "#/$defs/deadline" },
+        "not_before": { "$ref": "#/$defs/deadline", "description": "The soonest it may start: a date, or a wait after the steps it waits for." },
         "choices": { "type": "array", "items": { "type": "string" } },
         "when": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The one answer of an earlier step it is for." },
         "for_each": { "type": "string", "description": "An earlier step whose answer is a list." },

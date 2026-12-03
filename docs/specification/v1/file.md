@@ -66,7 +66,8 @@ A deadline is a text in one of two forms of [ISO 8601](https://www.iso.org/iso-8
 - **A date and time**, as [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) writes it, with its offset from UTC:
   `2027-01-15T18:00:00-03:00`, `2027-01-15T18:00-03:00` or `2027-01-15T21:00Z`. The seconds may be left out. The
   date MUST exist.
-- **A duration**, counted from when the step or the run starts: `P` followed by weeks (`P2W`), or by days and a time
+- **A duration**, counted from when the step or the run starts (for `not_before`, from when the steps it waits for
+  are done): `P` followed by weeks (`P2W`), or by days and a time
   (`P7D`, `PT48H`, `P1DT12H`, `PT30M`, `PT45S`). Every number is a whole number, and the duration MUST be more than
   zero. Years and months are not used, since their length varies: write days.
 

@@ -70,6 +70,10 @@ Before a step is done for more than 200 items, the runner MUST ask the person wh
 
 ## Deadlines
 
+A step with `not_before` starts when the steps it waits for are done and its time has come, and not sooner. While it
+waits, the runner holds nothing ([Waiting](./running#waiting)), and a runner SHOULD let people see the steps that may
+start today and those whose time is near.
+
 The deadline of a step counts from when it starts. When it is reached before the step has passed, the runner MUST
 ask the person whether to wait until a later deadline, to go on without the step, which is then skipped, or to stop
 the run.
@@ -99,8 +103,24 @@ A step may take a moment or months. A runner SHOULD NOT hold a process, memory o
 person, a deadline or another step: it keeps the state of the run, and goes on when what it waits for comes, at once
 for every step that waited for it. A runner SHOULD go on with a run from its kept state after it is started again.
 
+## A plan that changes while it runs
+
+Much work is planned as it goes: what the next steps are is found while the first are done. A runner MAY take a new
+version of a plan during its run, on these terms:
+
+- The new version MUST have no problem ([Problems](./problems)), and the person who asked MUST approve it. An agent
+  may propose one, and never approves it.
+- Every step that has ended stays in it as it was. A step that has started keeps its `id`, `by` and `do`; its other
+  fields may change. The steps that have not started may change, be added or be left out.
+- Answers and proofs already given stay. Work to do again is a new step.
+
+The runner goes on with the new version from where the run stands, as if it had been the plan from the start, and
+asks nothing again of the steps that ended. To change a plan for its next runs, its file is changed: the runs before
+keep the version they ran.
+
 ## What a runner keeps
 
 A runner SHOULD keep, for each run, what each step answered, each proof asked with its result and points, which steps
-were skipped, and who decided when the person was asked. This record is what lets anyone see that each step was
-proven, and where a run stands.
+were skipped, who decided when the person was asked, and each version of the plan the run followed, with who
+approved it and from which step on. This record is what lets anyone see that each step was proven, and where a run
+stands.

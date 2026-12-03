@@ -14,6 +14,7 @@ A step is one object:
 | `proof`    | see [Proofs](./proofs) | What proves the work: one proof, or a list of 1 to 8 asked in order. All MUST pass.               |
 | `after`    | any step           | The steps it waits for ([Order](./steps#order)). The step written before it when absent.           |
 | `deadline` | any step           | When it must be done ([Deadlines](./file#deadlines)), counted from when it starts. None when absent. |
+| `not_before` | any step         | The soonest it may start ([Order](./steps#order)): a date, or a wait written as a deadline. None when absent. |
 | `choices`  | any step           | The answers it may give: 2 or more texts, none blank and none twice ([Choices](./steps#choices)).  |
 | `when`     | any step           | The one answer of an earlier step it is for, as `{ "id": "answer" }` ([Choices](./steps#choices)). |
 | `for_each` | any step           | An earlier step whose answer is a list: this step is done once for each item ([Each item](./steps#each-item)). |
@@ -77,6 +78,19 @@ for none, so the step starts when the run starts. Steps that wait for none of ea
 
 A step waits for the steps it names, and for every step those wait for, and so on. Since a step names only steps
 written before it, no step waits for itself, and the order written is always an order the steps may be done in.
+
+`not_before` holds a step back until a time, written as a deadline is ([Deadlines](./file#deadlines)). A date is the
+soonest it may start. A duration is a wait counted from when the steps it waits for are done, or from when the run
+starts if it waits for none. The step starts when both have come: the steps it waits for are done, and the time.
+
+```json
+{ "id": "slab",  "do": "Pour the slab.", "by": "person", "person": "mason" },
+{ "id": "walls", "do": "Raise the walls of the second floor.", "by": "person", "person": "mason",
+  "not_before": "P7D", "deadline": "P15D" }
+```
+
+The walls start seven days after the slab is done, as concrete needs, and must be done fifteen days after they
+start. When `not_before` and `deadline` are both dates, `not_before` MUST come before the deadline.
 
 ## Choices
 
