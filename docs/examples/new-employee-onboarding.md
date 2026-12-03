@@ -16,4 +16,4 @@ Accounts, a welcome page, equipment and a check with the manager, for the person
 
 ## Why it is written this way
 
-`{{asked}}` carries the new colleague's name into each step. The equipment is another plan, run as one step, and the welcome page must have its three headings.
+`{{asked}}` carries the new colleague's name into each step. The equipment is another plan, run as one step and asked the name alone with `"asked": "{{asked}}"`, and the welcome page must have its three headings.

@@ -52,6 +52,7 @@ among them; the chosen steps are done again, then what waits on them, and the pr
 ## Who judges
 
 The agent that proves a step is never the agent that did it, and it only reads: it can look at the work, not change
-it. That is the second rule: who makes a piece of work may check it, and never sets its measure.
+it. It reads the folder, and also the web when its proof says `"tools": ["read", "internet"]`, so that it can open
+the sources a piece of research cites. That is the second rule: who makes a piece of work may check it, and never sets its measure.
 
 See the [specification of proofs](/specification/v1/proofs) for every rule.

@@ -50,6 +50,8 @@ Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can 
 | The plan runs again every month              | `start`: `{ "on": "schedule", "dates": [1], "time": "08:00" }`.       |
 | The whole run must end by a time             | `limits.deadline`, as a step's deadline.                                 |
 | A refused check redoes one earlier step       | `"back_to": ["intro", "numbers"]` on the proof, naming steps it waits for. |
+| A step runs another plan with a name or a value | `"by": "plan"`, `"plan": "onboarding"` and `"asked": "{{pick}}"`.        |
+| An agent checks sources on the web           | `"tools": ["read", "internet"]` on its proof.                            |
 
 [Steps](/docs/learn/steps) shows each one with an example.
 
@@ -57,6 +59,9 @@ Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can 
 
 - **Make every proof something that can fail.** “The report is good” cannot fail; “every number matches
   report/sales.csv” can.
+- **Make every proof something the work can pass.** Say what is compared with what, and give the work what the check
+  asks for: “every fact about the applicant is in the application” can pass, “every reason is in the application”
+  cannot, since a fit always compares with the role.
 - **Prove with what stood before.** A file the work must leave, a command that already exists, a person who asked.
 - **Keep a person at the end of what matters.** A step that sends, pays or publishes is better after a person's yes.
 - **Give an agent only the tools it needs.** A writer needs `read` and `write`, not `internet`.
