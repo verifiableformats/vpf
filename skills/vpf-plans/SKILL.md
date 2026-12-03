@@ -71,6 +71,9 @@ Any step may also have:
 - `after`: the earlier steps it waits for. Steps that do not wait for each other run at the same time.
 - `deadline`: when it must be done; when it passes, the person who asked decides. A date carries the offset of the
   people it is for (`2027-01-15T18:00-03:00`); a duration has no years or months (`P30D`).
+- `not_before`: the soonest it may start, written as a deadline. A date for what is booked ("the mason comes on the
+  10th"); a duration for a wait after the steps it waits for (`"P7D"`: the concrete cures a week). Use durations in a
+  plan that runs again, since dates pass.
 - `choices` (2 or more answers), and `when` on the steps for one answer of such a step: one key, the id of that
   step, and one of its choices, such as `"when": { "kind": "employee" }`.
 - `for_each: "id"`: done once for each item of that step's answer (JSON array or lines), with `{{item}}`.
@@ -112,7 +115,10 @@ blank, no leading `/` or `\`, no drive like `C:`, no `..`.
    Use `choices` to pick a path, not to approve: a "no" only skips the steps of "yes", and the steps that do not wait
    for them go on.
 5. Use `start` and `limits` only when the person asks for them or the work clearly needs them.
-6. Check the plan, fix every problem, and check again until there is none.
+6. When the later work is not known yet (a building, a long project), write the steps known now. A plan may change
+   while it runs: a new version that passes the check and that the person who asked approves. Steps already done
+   stay as they were, and steps not started may change, be added or be left out.
+7. Check the plan, fix every problem, and check again until there is none.
 
 ## Checking a plan
 

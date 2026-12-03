@@ -51,6 +51,7 @@ days, such as `P30D`. Write a date with the offset of the people it is for, such
 | `proof`    | every step       | One proof or a list of 1 to 8. Required for an agent, optional otherwise. |
 | `after`    | every step       | The earlier steps it waits for. The step before it when absent; `[]` for none. |
 | `deadline` | every step       | When it must be done, counted from when it starts.                        |
+| `not_before` | every step     | The soonest it may start: a date, or a wait after the steps it waits for. |
 | `choices`  | every step       | 2 or more answers it must give one of; none blank, none twice.            |
 | `when`     | every step       | One key, the id of a step it waits for, and one of its choices: `{ "kind": "employee" }`. |
 | `for_each` | every step       | A step it waits for: done once for each item of its answer, as `{{item}}`. |
@@ -120,6 +121,7 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `step.person`          | `person` on a step that is not a person's, or a blank id, no id or an id twice. Fix the ids.    |
 | `step.after`           | `after` names a step not written before it, or one twice. Name earlier steps, once each.         |
 | `step.deadline`        | Not a date with its offset nor a duration above zero. Write `2027-01-15T18:00-03:00` or `P7D`.   |
+| `step.not_before`      | Written as `step.deadline` must be, and a date before the step's deadline date.                    |
 | `step.choices`         | Fewer than 2 choices, a blank one or one twice. Give 2 or more different answers.               |
 | `step.when`            | `when` is not one answer of a step it waits for that has that choice. Write `{ "kind": "employee" }`: the step's id, then its choice. |
 | `step.for_each`        | `for_each` names a step it does not wait for. Name an earlier step it waits for.                 |
