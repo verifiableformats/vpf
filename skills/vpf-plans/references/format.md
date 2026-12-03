@@ -78,6 +78,10 @@ step, or a missing field, gives an empty text.
 | `agent`     | `check`, `agent`, `model` | Another agent, which only reads, finds `check` true.         |
 | `person`    | `ask`, `person`           | The person, or whom `person` names, approves; any one of a list. |
 
+Any proof may add `back_to`, a list of earlier steps its step waits for: when it refuses, the work goes back to the
+one of them the refusal names (a person picks, an agent names it, a command prints its id first), then everything
+between is done again. Without a choice, the work goes back to who did the step. Never in a step with `for_each`.
+
 ## Needs
 
 | `need`       | Other fields         | It is met when                                                            |
@@ -126,6 +130,7 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `proof.same_agent`     | The step's agent judges its own work. Name another agent, or leave the proof's `agent` out.       |
 | `proof.fields`         | A proof has a field of another kind, such as `ask` on an agent's proof. Remove it.                |
 | `proof.person`         | A person's proof names a blank id, no id or an id twice. Fix the ids.                            |
+| `proof.back_to`        | `back_to` is empty, names a step twice or a step not waited for, or is in a `for_each` step.      |
 | `need.path`            | A need's path is blank or leaves the folder. Use a path inside it, without `/`, `\`, `C:` or `..` at its start or as a part. |
 | `need.at_least`        | `at_least` is 0. Use 1 or more, or leave it out.                                                  |
 | `need.files`           | A need of names does not say which files. Add `files`, a pattern.                                 |

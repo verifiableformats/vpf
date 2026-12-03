@@ -90,6 +90,10 @@ a proof may also name its own step.
 3. `{ "by": "person", "ask": "..." }`: the person who asked approves, or the one `person` names; with a list of
    ids, any one of them.
 
+When one check covers the work of several earlier steps (an editor reads a report three people wrote, a test runs a
+machine three teams built), add `"back_to": ["intro", "numbers", "ending"]` to that proof, so a refusal goes back
+only to the step it is about.
+
 A need is one of: `files` (`path` with `*`, optional `at_least` of 1 or more), `folder` (`path` exists and is not
 empty), `names` (the file `path` names each file matching `files`), `headings` (the page `path` has each heading with
 words under it), `repository` (`path` is a repository, on `branch` when given). Every path stays inside the folder: not
