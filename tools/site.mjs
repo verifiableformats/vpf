@@ -1,7 +1,7 @@
 // Checks the built site, after `vitepress build docs`.
 //
 // - The schema is served where its $id says, and llms.txt and llms-full.txt are there.
-// - Every page of the specification and every example has its page.
+// - Every page of the specification and every example has its page, and the plan editor has its own.
 // - No page shows an empty code span: a plan's references, such as {{id}}, are shown as written.
 // - Cloudflare serves the built folder, and the site's own page for an address that does not exist.
 //
@@ -30,6 +30,7 @@ const pages = [
     .filter((name) => name.endsWith(".vpf.json"))
     .map((name) => join("examples", name.replace(".vpf.json", ".html"))),
 ];
+pages.push("editor.html");
 for (const page of pages) if (!existsSync(join(dist, page))) failures.push(`${page} is missing`);
 
 const html = (dir) =>
