@@ -1,4 +1,5 @@
-// Checks the site's Worker: /mcp answers an MCP client, and every other address is the site's files.
+// Checks the site's Worker: /mcp answers an MCP client with the MCP server published on npm, and every other address
+// is the site's files.
 //
 // Run with `node tools/worker.mjs` after `npm ci`.
 
@@ -25,6 +26,14 @@ const fetchWorker = (input, init) => worker.fetch(new Request(input, init), env)
 const transport = new StreamableHTTPClientTransport(new URL(`${site}/mcp`), { fetch: fetchWorker });
 const client = new Client({ name: "vpf-site-check", version: "1.0.0" });
 await client.connect(transport);
+const wanted = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies[
+  "@verifiableplanformat/mcp-server"
+];
+assert.match(wanted, /^\^\d+\.\d+\.\d+$/, "the site serves the MCP server published on npm");
+assert.ok(
+  client.getServerVersion()?.version.localeCompare(wanted.slice(1), undefined, { numeric: true }) >= 0,
+  `/mcp must serve the MCP server ${wanted}`,
+);
 const { tools } = await client.listTools();
 assert.deepEqual(tools.map((tool) => tool.name).sort(), ["vpf_check", "vpf_examples", "vpf_guide", "vpf_show"]);
 const plan = readFileSync(new URL("../conformance/plans/valid-back-to.vpf.json", import.meta.url), "utf8");
