@@ -39,6 +39,16 @@ A proof by an algorithm can name what the work must leave in the folder, with no
 
 Every path stays inside the folder, and `*` stands for any text within a name.
 
+## Sending work back
+
+Refused work goes back to who did the step. When the step joins the work of earlier steps, such as an editor reading a
+report three people wrote, `back_to` names the earlier steps the refusal may send it to instead. Whoever refuses picks
+among them; the chosen steps are done again, then what waits on them, and the proof is asked again.
+
+```json
+"proof": { "by": "person", "person": "editor", "ask": "Is report.md right?", "back_to": ["intro", "numbers", "ending"] }
+```
+
 ## Who judges
 
 The agent that proves a step is never the agent that did it, and it only reads: it can look at the work, not change

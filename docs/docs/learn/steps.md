@@ -110,6 +110,16 @@ sends nothing back to who built it.
             { "by": "person", "person": "quality", "ask": "Does the machine pass inspection?" }] }
 ```
 
+When the work joins what several earlier steps made, `back_to` on the proof lets a refusal name the step to redo. Here
+the test prints the station at fault on its first line. That station does its work again, then the assembly is done
+again and tested, and the other stations keep theirs:
+
+```json
+{ "id": "assembly", "do": "Assemble the machine from the three stations' parts.", "by": "person",
+  "person": "assembly-team", "after": ["frame", "electric", "filling"],
+  "proof": { "by": "algorithm", "run": "filler-test --cycles 100", "back_to": ["frame", "electric", "filling"] } }
+```
+
 ## Naming what came before
 
 A text of a step can use the answer of an earlier step, `{{id}}`, a field of an answer in JSON, `{{id.field}}`, what

@@ -43,6 +43,7 @@ Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can 
 | The plan runs again every week               | `start`: `{ "on": "schedule", "days": ["mon"], "time": "08:00" }`.       |
 | The plan runs again every month              | `start`: `{ "on": "schedule", "dates": [1], "time": "08:00" }`.       |
 | The whole run must end by a time             | `limits.deadline`, as a step's deadline.                                 |
+| A refused check redoes one earlier step       | `"back_to": ["intro", "numbers"]` on the proof, naming steps it waits for. |
 
 [Steps](/docs/learn/steps) shows each one with an example.
 
