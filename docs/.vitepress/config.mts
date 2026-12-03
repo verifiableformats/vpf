@@ -162,6 +162,7 @@ export default defineConfig({
       { text: "Documentation", link: "/", activeMatch: "^/($|docs/)" },
       { text: "Specification", link: "/specification/v1/", activeMatch: "^/specification/" },
       { text: "Examples", link: "/examples/", activeMatch: "^/examples/" },
+      { text: "Editor", link: "/editor", activeMatch: "^/editor" },
       { text: "Community", link: "/community/contributing", activeMatch: "^/community/" },
       {
         text: "v1",

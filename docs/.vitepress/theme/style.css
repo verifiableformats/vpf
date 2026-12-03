@@ -102,6 +102,105 @@
 .vp-doc .vpf-problems li { display: grid; gap: 3px; margin: 0; font-size: 0.94rem; overflow-wrap: anywhere; }
 .vp-doc .vpf-problems code { justify-self: start; color: var(--vpf-bad); }
 
+/* The editor: a plan as a form, with the file it writes under each choice. */
+.vpf-editor { max-width: 1280px; margin: 0 auto; padding: 32px 24px 96px; color: var(--vp-c-text-1); }
+.vpf-head { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+.vpf-head h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin: 0 0 8px; }
+.vpf-head p { margin: 0; max-width: 40rem; color: var(--vp-c-text-2); font-size: 0.95rem; line-height: 1.6; }
+.vpf-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.vpf-button { position: relative; display: inline-flex; align-items: center; gap: 6px; font: 500 0.86rem/1 var(--vp-font-family-base); padding: 9px 13px; border-radius: 8px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg); color: var(--vp-c-text-1); cursor: pointer; transition: border-color 0.15s; }
+.vpf-button:hover { border-color: var(--vp-c-text-1); }
+.vpf-button.vpf-main { background: var(--vp-c-text-1); border-color: var(--vp-c-text-1); color: var(--vp-c-bg); }
+.vpf-button.vpf-main:hover { background: var(--vp-c-text-2); }
+.vpf-button input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+select.vpf-button { appearance: none; padding-right: 28px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 14px) 52%, calc(100% - 10px) 52%; background-size: 4px 4px; background-repeat: no-repeat; }
+.vpf-opened { margin: 0 0 16px; padding: 10px 14px; border-radius: 8px; background: var(--vpf-bad-soft); color: var(--vpf-bad); font-size: 0.9rem; }
+
+.vpf-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 24px; align-items: start; }
+.vpf-form { display: grid; gap: 12px; min-width: 0; }
+.vpf-side { position: sticky; top: calc(var(--vp-nav-height) + 16px); display: grid; gap: 12px; max-height: calc(100vh - var(--vp-nav-height) - 32px); overflow: auto; min-width: 0; }
+
+.vpf-card { border: 1px solid var(--vp-c-divider); border-radius: 12px; padding: 16px 18px; display: grid; gap: 8px; background: var(--vp-c-bg); min-width: 0; }
+.vpf-label { font: 600 0.8rem/1.4 var(--vp-font-family-base); color: var(--tone, var(--vp-c-text-1)); }
+.vpf-label.vpf-v::before, .vpf-label.vpf-e::before, .vpf-label.vpf-p::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--tone); margin-right: 8px; }
+.vpf-step-card > .vpf-label { margin-top: 8px; }
+.vpf-hint { font-size: 0.82rem; line-height: 1.5; color: var(--vp-c-text-3); }
+.vpf-field { width: 100%; min-width: 0; font: 0.92rem/1.45 var(--vp-font-family-base); color: var(--vp-c-text-1); background: var(--vp-c-bg); border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 8px 10px; transition: border-color 0.15s; }
+.vpf-field:hover { border-color: var(--vp-c-text-3); }
+.vpf-field:focus { outline: none; border-color: var(--vp-c-text-1); box-shadow: 0 0 0 3px var(--vp-c-bg-soft); }
+.vpf-field::placeholder { color: #9aa0a8; }
+textarea.vpf-field { resize: vertical; }
+select.vpf-field { appearance: auto; }
+.vpf-wish-field { font-size: 1.05rem; font-weight: 500; }
+.vpf-mono { font-family: var(--vp-font-family-mono); font-size: 0.86rem; }
+.vpf-short { width: 6.5rem; }
+.vpf-clock { width: 8rem; }
+.vpf-date { width: 11rem; }
+.vpf-code { justify-self: start; max-width: 100%; overflow-wrap: anywhere; font: 0.78rem/1.5 var(--vp-font-family-mono); color: var(--vp-c-text-2); background: var(--vp-c-bg-alt); border: 1px dashed var(--vp-c-divider); border-radius: 6px; padding: 3px 8px; }
+.vpf-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.9rem; color: var(--vp-c-text-2); min-width: 0; }
+.vpf-line > .vpf-field:not(.vpf-short):not(.vpf-clock):not(.vpf-date) { flex: 1 1 12rem; width: auto; }
+.vpf-small { display: grid; gap: 4px; flex: 1 1 12rem; font-size: 0.8rem; color: var(--vp-c-text-3); min-width: 0; }
+.vpf-grow { flex: 1; }
+
+.vpf-segs { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: 2px; padding: 2px; border-radius: 9px; background: var(--vp-c-bg-soft); max-width: 100%; }
+.vpf-segs button { font: 500 0.84rem/1 var(--vp-font-family-base); padding: 8px 11px; border-radius: 7px; color: var(--vp-c-text-2); transition: background 0.15s, color 0.15s; }
+.vpf-segs button:hover { color: var(--vp-c-text-1); }
+.vpf-segs button[aria-pressed="true"] { background: var(--vp-c-bg); color: var(--vp-c-text-1); box-shadow: 0 0 0 1px var(--vp-c-divider), 0 1px 2px rgba(16, 18, 20, 0.06); }
+.vpf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.vpf-chips button { font: 500 0.8rem/1 var(--vp-font-family-mono); padding: 7px 10px; border-radius: 999px; border: 1px solid var(--vp-c-divider); color: var(--vp-c-text-3); transition: all 0.15s; }
+.vpf-chips button[aria-pressed="true"] { border-color: var(--vp-c-text-1); color: var(--vp-c-text-1); background: var(--vp-c-bg-soft); }
+
+.vpf-fold { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 0; }
+.vpf-fold .vpf-hint { margin-left: auto; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.vpf-fold-small .vpf-hint { margin-left: 0; }
+.vpf-chevron { flex: none; width: 7px; height: 7px; border-right: 1.5px solid var(--vp-c-text-2); border-bottom: 1.5px solid var(--vp-c-text-2); transform: rotate(-45deg); transition: transform 0.2s; margin: 0 2px; }
+.vpf-chevron.open { transform: rotate(45deg); }
+.vpf-options { display: grid; gap: 10px; padding-top: 6px; }
+.vpf-option { display: grid; gap: 8px; }
+.vpf-option-body { display: grid; gap: 6px; padding-left: 46px; }
+.vpf-switch { display: inline-flex; align-items: center; gap: 10px; justify-self: start; font-size: 0.9rem; color: var(--vp-c-text-1); text-align: left; }
+.vpf-switch > span { flex: none; position: relative; width: 34px; height: 20px; border-radius: 999px; background: #d5d8dc; transition: background 0.2s; }
+.vpf-switch > span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(16, 18, 20, 0.25); transition: transform 0.2s; }
+.vpf-switch[aria-checked="true"] > span { background: var(--vp-c-text-1); }
+.vpf-switch[aria-checked="true"] > span::after { transform: translateX(14px); }
+
+.vpf-step-card.dragging { opacity: 0.5; }
+.vpf-step-head { display: flex; align-items: center; gap: 10px; }
+.vpf-step-head h2 { margin: 0; font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.vpf-id { width: 11rem; padding: 5px 8px; }
+.vpf-grip { flex: none; width: 10px; height: 16px; cursor: grab; background-image: radial-gradient(var(--vp-c-text-3) 1.2px, transparent 1.3px); background-size: 5px 5px; }
+.vpf-icon { flex: none; width: 30px; height: 30px; border-radius: 7px; color: var(--vp-c-text-2); font-size: 0.9rem; }
+.vpf-icon:hover:not(:disabled) { background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); }
+.vpf-icon:disabled { opacity: 0.3; cursor: default; }
+.vpf-proof { display: grid; gap: 8px; padding: 12px; border-radius: 10px; background: var(--vp-c-bg-alt); border-left: 3px solid var(--vpf-proof); }
+.vpf-proof .vpf-segs { background: var(--vp-c-bg-soft); }
+.vpf-need { display: grid; gap: 6px; }
+.vpf-need + .vpf-need { padding-top: 8px; border-top: 1px solid var(--vp-c-divider); }
+.vpf-link { justify-self: start; font-size: 0.84rem; font-weight: 500; color: var(--vp-c-text-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--vp-c-text-3); }
+.vpf-link:hover { color: var(--vp-c-text-1); }
+.vpf-add-proof { justify-self: start; }
+.vpf-add-step { justify-self: stretch; justify-content: center; padding: 14px; border-style: dashed; color: var(--vp-c-text-2); }
+.vpf-step-options { border-top: 1px solid var(--vp-c-divider); margin-top: 6px; padding-top: 12px; }
+
+.vpf-verdict-box { border-radius: 12px; padding: 12px 14px; background: var(--vpf-good-soft); color: var(--vpf-proof); font-size: 0.9rem; }
+.vpf-verdict-box p { margin: 0; font-weight: 600; }
+.vpf-verdict-box.bad { background: var(--vpf-bad-soft); color: var(--vpf-bad); }
+.vpf-verdict-box ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--vp-c-text-1); line-height: 1.5; }
+.vpf-verdict-box code { font: 0.76rem/1.4 var(--vp-font-family-mono); color: var(--vpf-bad); margin-right: 4px; }
+.vpf-tabs { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--vp-c-bg-soft); justify-self: start; }
+.vpf-tabs button { font: 500 0.84rem/1 var(--vp-font-family-base); padding: 8px 12px; border-radius: 7px; color: var(--vp-c-text-2); }
+.vpf-tabs button[aria-selected="true"] { background: var(--vp-c-bg); color: var(--vp-c-text-1); box-shadow: 0 0 0 1px var(--vp-c-divider); }
+.vpf-side .vp-doc .vpf-words { margin: 0; }
+.vpf-file { margin: 0; padding: 14px 16px; border-radius: 10px; background: var(--vp-code-block-bg); border: 1px solid var(--vp-c-divider); font: 0.8rem/1.55 var(--vp-font-family-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.vpf-time { display: grid; gap: 8px; }
+.vpf-editor-page .VPLocalNav { display: none; }
+
+@media (max-width: 960px) {
+  .vpf-columns { grid-template-columns: minmax(0, 1fr); }
+  .vpf-side { position: static; max-height: none; overflow: visible; }
+}
+
 /* The versions sit last in the menu. Where the bar is narrow they leave it, and stay in the
    specification's sidebar. */
 @media (max-width: 1099px) {
@@ -113,4 +212,12 @@
   .vpf-box > div, .vpf-row { grid-template-columns: minmax(0, 1fr); }
   .vpf-row > :not(small) { grid-column: 1; }
   .vpf-checker textarea { min-height: 300px; font-size: 16px; }
+  .vpf-editor { padding: 20px 16px 72px; }
+  .vpf-head h1 { font-size: 1.5rem; }
+  .vpf-card { padding: 14px; }
+  .vpf-field { font-size: 16px; }
+  .vpf-option-body { padding-left: 0; }
+  .vpf-id { width: auto; flex: 1 1 6rem; }
+  .vpf-step-head { flex-wrap: wrap; gap: 6px; }
+  .vpf-step-head .vpf-grow { display: none; }
 }

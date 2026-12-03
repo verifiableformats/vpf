@@ -10,6 +10,9 @@ Five steps from a wish to a plan that may run.
    something another agent must find true, or a question a person answers.
 5. **Check it.** Paste it in [Check a plan](/docs/tools/check). A plan with no problems may run.
 
+Or write it in [the editor](/editor): it checks the plan as you type, and under each choice it shows what the choice
+writes in the file.
+
 ## A skeleton
 
 ```json
