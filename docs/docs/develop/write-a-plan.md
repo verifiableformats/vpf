@@ -35,6 +35,9 @@ Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can 
 | The work                                     | Write                                                                    |
 | -------------------------------------------- | ------------------------------------------------------------------------ |
 | Someone other than you answers a step        | `"person": "ana"`, or `["ana", "luis"]` for people who answer together.  |
+| You answer a step together with someone      | An id for you too: `["caio", "ana"]`.                                    |
+| Someone checks or approves the work          | A proof on that step, `{ "by": "person", "person": "ana" }`, not a step after it. |
+| The check is a step of its own                | Its proof with `"back_to": ["fix"]`, so a "no" goes back to the work.      |
 | Steps can happen at the same time            | `after` on each, naming what it waits for.                               |
 | A step must be done by a time                | `deadline`: `"2027-01-15T18:00-03:00"`, or `"P7D"` from when it starts.   |
 | The path depends on an answer                | `choices` on the deciding step, `"when": { "kind": "employee" }` after it. |
