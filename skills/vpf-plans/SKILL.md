@@ -61,8 +61,8 @@ a `by`:
 - `algorithm`: the command in `run` is the work; it passed when it ends with 0. `"on_fail": "agent"` puts an agent
   behind a failing command to fix it.
 - `person`: a person answers in words: the person who asked, or the ones `person` names (an id, or a list of ids
-  who deliver one answer together; `"{{item}}"` gives each item of a `for_each` to its own person). A proof is
-  optional.
+  who deliver one answer together; `"{{item}}"` gives each item of a `for_each` to its own person). To list the
+  person who asked beside others, give them an id too. A proof is optional.
 - `plan`: another plan, named in `plan`, runs as this step. It gets the step's `do` as `{{asked}}` and answers with
   its last step's answer. A proof is optional.
 
@@ -105,8 +105,12 @@ blank, no leading `/` or `\`, no drive like `C:`, no `..`.
 2. Split the work into steps a reader can follow. Use an algorithm wherever a command can do the work.
 3. For each agent's step, ask: what in the folder, or what command, would show this is done? Write that proof first,
    then an agent's check for what a command cannot see, then a person's approval where it matters.
-4. A test that must send work back to who did it is a proof of that work, not a step after it: refused work goes
-   back with the reasons, while a later command that fails only runs again.
+4. Any check of a step's work, by a test, an agent or a person ("check it works before it counts as done", "she
+   approves before we close it"), is a proof of that step, not a step after it: refused work goes back with the
+   reasons, while a later step that says no sends nothing back. When the check must be a step of its own (someone
+   tries the site once it is live), give that step's proof `"back_to": ["fix"]`, so a "no" goes back to the work.
+   Use `choices` to pick a path, not to approve: a "no" only skips the steps of "yes", and the steps that do not wait
+   for them go on.
 5. Use `start` and `limits` only when the person asks for them or the work clearly needs them.
 6. Check the plan, fix every problem, and check again until there is none.
 
