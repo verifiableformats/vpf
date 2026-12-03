@@ -20,22 +20,37 @@ function names(ids, lastWith = "and") {
 
 const UNITS = { W: "week", D: "day", H: "hour", M: "minute", S: "second" };
 
-/** A deadline, in words: "within 7 days", or "by 2027-01-15 18:00 (-03:00)". */
-export function deadlineWords(text) {
-  if (typeof text !== "string") return "";
+/** A duration in words, "7 days", or a date and time, "2027-01-15 18:00 (-03:00)". */
+function timeWords(text) {
   if (text.startsWith("P")) {
     const parts = [...text.replace("T", "").matchAll(/(\d+)([WDHMS])/g)]
       .filter((part) => Number(part[1]) > 0)
       .map((part) => `${Number(part[1])} ${UNITS[part[2]]}${Number(part[1]) === 1 ? "" : "s"}`);
-    return `within ${names(parts)}`;
+    return names(parts);
   }
   const [date, time = ""] = text.split("T");
   const zone = /(Z|[+-]\d{2}:\d{2})$/.exec(time)?.[1] ?? "";
-  return `by ${date} ${time.slice(0, 5)} (${zone === "Z" ? "UTC" : zone})`;
+  return `${date} ${time.slice(0, 5)} (${zone === "Z" ? "UTC" : zone})`;
+}
+
+/** A deadline, in words: "within 7 days", or "by 2027-01-15 18:00 (-03:00)". */
+export function deadlineWords(text) {
+  if (typeof text !== "string") return "";
+  return `${text.startsWith("P") ? "within" : "by"} ${timeWords(text)}`;
+}
+
+/**
+ * The soonest a step may start, in words: "Not before 7 days after slab.", or "Not before 2027-03-10 08:00 (-03:00).".
+ * `waits` are the steps it waits for first, as written.
+ */
+export function notBeforeWords(text, waits) {
+  if (typeof text !== "string") return "";
+  if (!text.startsWith("P")) return `Not before ${timeWords(text)}.`;
+  return `Not before ${timeWords(text)} after ${waits.length ? names(waits) : "the run starts"}.`;
 }
 
 /** When a step starts and whether it runs, in words; empty when it simply follows the step before it. */
-function whenWords(step) {
+function whenWords(step, waits) {
   const said = [];
   if (Array.isArray(step.after)) {
     said.push(step.after.length ? `After ${names(step.after)}.` : "At the start of the run, beside the other steps.");
@@ -44,6 +59,7 @@ function whenWords(step) {
     for (const [id, answer] of Object.entries(step.when)) said.push(`Only when ${id} answers “${answer}”.`);
   }
   if (!blank(step.for_each)) said.push(`Once for each item of ${step.for_each}, all at the same time.`);
+  if (!blank(step.not_before)) said.push(notBeforeWords(step.not_before, waits));
   if (!blank(step.deadline)) said.push(`It must be done ${deadlineWords(step.deadline)}.`);
   return said;
 }
@@ -75,7 +91,7 @@ export function words(plan) {
         ? `${names(step.person)}${Array.isArray(step.person) && step.person.length > 1 ? ", together" : ""}`
         : WHO[step.by] || step.by,
       choices: Array.isArray(step.choices) ? step.choices : undefined,
-      when: whenWords(step),
+      when: whenWords(step, Array.isArray(step.after) ? step.after : n > 0 ? [plan.steps[n - 1].id] : []),
       run: step.by === "algorithm" ? step.run : undefined,
       plan: step.by === "plan" ? step.plan : undefined,
       proofs,

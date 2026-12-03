@@ -28,6 +28,7 @@ export const REASONS = {
   "step.person": "A step that is not a person's names a person, or names a blank id, no id or an id twice.",
   "step.after": "A step waits for a step that is not written before it, or names one twice.",
   "step.deadline": "A deadline is neither a date and time with its offset nor a duration above zero.",
+  "step.not_before": "When a step may start is neither a date and time with its offset nor a duration above zero, or is a date not before its deadline.",
   "step.choices": "A step has fewer than 2 choices, a blank one, or one twice.",
   "step.when": "A step is not for one answer of a step it waits for and that has that choice.",
   "step.for_each": "A step is done for each item of a step it does not wait for.",
@@ -64,7 +65,7 @@ const NEED = {
   repository: { required: ["path"], optional: ["branch"] },
 };
 const STEP_FIELDS = [
-  "id", "do", "by", "proof", "after", "deadline", "choices", "when", "for_each",
+  "id", "do", "by", "proof", "after", "deadline", "not_before", "choices", "when", "for_each",
   "run", "on_fail", "agent", "model", "tools", "person", "plan",
 ];
 const PROOF_FIELDS = ["by", "run", "needs", "check", "agent", "model", "ask", "person", "back_to"];
@@ -135,7 +136,7 @@ function shape(plan) {
     need(step, "id", isText, where);
     need(step, "do", isText, where);
     need(step, "by", (v) => BY.includes(v), where);
-    for (const key of ["run", "agent", "model", "plan", "deadline", "for_each"]) may(step, key, isText, where);
+    for (const key of ["run", "agent", "model", "plan", "deadline", "not_before", "for_each"]) may(step, key, isText, where);
     for (const key of ["after", "choices"]) may(step, key, isTexts, where);
     may(step, "when", isAnswers, where);
     may(step, "person", isIds, where);
@@ -189,6 +190,17 @@ export function isDeadline(text) {
   return Number(month) >= 1 && Number(month) <= 12 && Number(day) >= 1 && Number(day) <= days
     && Number(hour) <= 23 && Number(minute) <= 59 && Number(second) <= 59
     && Number(offsetHour) <= 23 && Number(offsetMinute) <= 59;
+}
+
+/** Whether a text is a deadline written as a date and time, not as a duration. */
+const isDate = (text) => isDeadline(text) && !text.startsWith("P");
+
+/** The moment a date and time names, in seconds since 1970 in UTC. */
+function instant(text) {
+  const [, year, month, day, hour, minute, second = "0", zone, sign, offsetHour = "0", offsetMinute = "0"] =
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(text);
+  const offset = zone === "Z" ? 0 : (sign === "-" ? -1 : 1) * (Number(offsetHour) * 3600 + Number(offsetMinute) * 60);
+  return Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second)) / 1000 - offset;
 }
 
 /**
@@ -290,6 +302,10 @@ export function check(text) {
       if (step.after.some((name) => !earlier.includes(name)) || new Set(step.after).size !== step.after.length) add(id, "step.after");
     }
     if (has(step, "deadline") && !isDeadline(step.deadline)) add(id, "step.deadline");
+    if (has(step, "not_before")) {
+      const late = isDate(step.not_before) && isDate(step.deadline) && instant(step.not_before) >= instant(step.deadline);
+      if (!isDeadline(step.not_before) || late) add(id, "step.not_before");
+    }
     if (has(step, "choices") && (step.choices.length < 2 || step.choices.some(blank) || new Set(step.choices).size !== step.choices.length)) {
       add(id, "step.choices");
     }
