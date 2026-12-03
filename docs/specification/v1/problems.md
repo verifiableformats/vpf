@@ -47,6 +47,7 @@ A checker MUST find each of these problems:
 | `proof.same_agent`     | The agent that does a step is the one that judges it.                                      |
 | `proof.fields`         | A proof has a field of another kind of proof.                                              |
 | `proof.person`         | A proof by a person names a blank id, no id or an id twice.                                |
+| `proof.back_to`        | `back_to` names no step, a step twice, or a step its step does not wait for, or is in a step done for each item. |
 | `need.path`            | A need has no path, or its path is outside the folder.                                     |
 | `need.at_least`        | A need of files asks for at least 0.                                                       |
 | `need.files`           | A need of names does not say which files.                                                  |

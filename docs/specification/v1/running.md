@@ -34,6 +34,18 @@ the proof is given to anyone. If the text it gives is empty, or names an agent o
 the runner MUST ask the person whom to give it to, or whether to stop. If the agent that judges a step is filled to the
 agent that did it, the runner MUST NOT let it judge, and asks the person the same way.
 
+## Sending work back
+
+When a proof with `back_to` refuses, whoever refused may choose, among its `back_to`, the steps the work goes back to:
+a person chooses when they refuse, an agent names them in its points, and a command names them, one id per line, at
+the start of what it wrote. A step that was skipped cannot be chosen. With no step chosen, the work goes back to who
+did the step, as with any proof.
+
+The runner then does the chosen steps again, each given the points against the work, and after them every step that
+waits for one of them and that the refused step waits for, in the order of the plan. Then it does the refused step
+again, and asks its proofs again from the first. The steps that the refused step does not wait for keep their answers.
+Each refusal counts as one attempt of the refused step toward `limits.repeats`.
+
 ## Choices
 
 The answer of a step with `choices` MUST be one of them, once spaces at its ends are left out. A runner SHOULD offer a

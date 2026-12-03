@@ -111,7 +111,8 @@
         "agent": { "type": "string" },
         "model": { "type": "string" },
         "ask": { "type": "string" },
-        "person": { "$ref": "#/$defs/ids" }
+        "person": { "$ref": "#/$defs/ids" },
+        "back_to": { "type": "array", "items": { "type": "string" }, "description": "Earlier steps a refusal may send the work back to." }
       }
     },
     "need": {

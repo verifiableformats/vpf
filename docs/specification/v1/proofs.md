@@ -20,9 +20,27 @@ A proof is one object, whose `by` says who proves:
 - A proof by a person may have an `ask` and a `person`, written as a step's `person` is ([People](./steps#people)).
   A list of ids is approved when any of them approves.
 - A proof MUST NOT carry a field of another kind of proof.
+- Any proof may have `back_to`: the earlier steps its refusal may send the work back to ([Sending work back](./proofs#sending-work-back)).
 
 A step SHOULD list its cheapest proof first: an algorithm, then an agent, then a person, so that a person is asked
 only about work that already stands.
+
+## Sending work back
+
+Work that a proof refuses goes back to who did its step. When one check covers the work of several earlier steps, such
+as an editor who reads a report three people wrote, `back_to` lets the refusal send the work back to the one step it
+is about instead:
+
+```json
+{ "id": "report", "do": "Join the parts in report.md.", "by": "algorithm",
+  "run": "cat intro.md numbers.md ending.md > report.md", "after": ["intro", "numbers", "ending"],
+  "proof": { "by": "person", "person": "editor", "ask": "Is report.md right?",
+             "back_to": ["intro", "numbers", "ending"] } }
+```
+
+`back_to` is a list of one or more ids of steps its step waits for ([Order](./steps#order)), none twice. A step done
+for each item ([Each item](./steps#each-item)) has no `back_to`. What happens when such a proof refuses is in
+[Sending work back](./running#sending-work-back).
 
 ## Needs
 
