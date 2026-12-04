@@ -47,6 +47,25 @@ if (!readFileSync(join(dist, "docs", "learn", "steps.html"), "utf8").includes("<
   failures.push("docs/learn/steps.html does not show {{id}} as written");
 }
 
+// The first page opens with the prompt for agents, which says where every rule is.
+const { AGENT_PROMPT } = await import(join(root, "docs", ".vitepress", "theme", "agent-prompt.js"));
+for (const place of [
+  "https://verifiableplanformat.org/mcp",
+  "https://github.com/verifiableplanformat/vpf/tree/main/skills/vpf-plans",
+  "https://verifiableplanformat.org/llms-full.txt",
+  "npx -y @verifiableplanformat/vpf check",
+]) {
+  if (!AGENT_PROMPT.includes(place)) failures.push(`the prompt for agents does not name ${place}`);
+}
+const first = readFileSync(join(dist, "index.html"), "utf8");
+const firstLine = AGENT_PROMPT.split("\n")[0].replaceAll("(", "").replaceAll(")", "");
+const shown = first.replace(/<[^>]+>/g, "").replaceAll("(", "").replaceAll(")", "");
+if (!shown.includes(firstLine)) failures.push("index.html does not show the prompt for agents");
+if (!first.includes("Copy the prompt")) failures.push("index.html has no button to copy the prompt");
+if (first.indexOf("Copy the prompt") > first.indexOf("The three questions")) {
+  failures.push("index.html shows the prompt for agents after the three questions");
+}
+
 // wrangler.jsonc may hold comments, which JSON does not; they stand on their own lines.
 const wrangler = JSON.parse(
   readFileSync(join(root, "wrangler.jsonc"), "utf8")
