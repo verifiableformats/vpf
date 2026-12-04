@@ -7,7 +7,18 @@ Any agent that can write JSON can write a plan in VPF. Give it the wish and the 
 The [vpf-plans skill](https://github.com/verifiableplanformat/vpf/tree/main/skills/vpf-plans) teaches an agent to
 write, check and explain plans. It follows the open [Agent Skills](https://agentskills.io) format, so any agent that
 reads skills can use it: put the `vpf-plans` folder where your agent reads its skills, and ask for a plan in your own
-words. The agent reads the skill when the work calls for it.
+words. The agent reads the skill when the work calls for it, so it follows the rules even when it would not read
+these pages.
+
+For Claude Code, on your computer for every project:
+
+```sh
+git clone --depth 1 https://github.com/verifiableplanformat/vpf /tmp/vpf
+mkdir -p ~/.claude/skills && cp -R /tmp/vpf/skills/vpf-plans ~/.claude/skills/
+```
+
+Or for one project only, copy it to `.claude/skills/vpf-plans` in that project. Other agents read skills from their
+own folder; their documentation names it.
 
 ## Connect the MCP server
 
@@ -53,6 +64,7 @@ Rules:
   duration such as "P7D", never in months or years.
 - A step with "choices" decides; later steps say "when": { "<its id>": "<a choice>" }.
 - "for_each": "<id>" does a step once per item of that step's answer, with {{item}}.
+- An "id" has at most 24 characters. A proof has "run" or "needs", never both.
 
 Answer with the file only.
 ```
