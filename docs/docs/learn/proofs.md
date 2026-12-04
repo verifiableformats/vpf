@@ -12,6 +12,16 @@ step may carry proofs, and an agent's step must.
 
 A step can have one proof or a list of up to eight. They are asked in order, and all must pass.
 
+A proof by an algorithm has `run` or `needs`, not both. When a step needs files and a command that passes, write two
+proofs, the files first:
+
+```json
+"proof": [
+  { "by": "algorithm", "needs": [{ "need": "files", "path": "hardware/board.kicad_sch" }] },
+  { "by": "algorithm", "run": "kicad-cli sch erc --exit-code-violations hardware/board.kicad_sch" }
+]
+```
+
 ## Cheapest first
 
 Put the cheapest proof first: an algorithm, then an agent, then a person. A person is then asked only about work that
