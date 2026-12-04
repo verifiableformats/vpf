@@ -47,6 +47,10 @@ const STARTS = [
   ["request", "On a web request", "A run starts when another program asks the runner for one."],
 ];
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const START_DATES: Record<string, [string, string]> = {
+  from: ["Starts runs only from a date", "No run starts before this date and time."],
+  until: ["Stops starting runs after a date", "No run starts after this date and time. A run already going goes on to its end."],
+};
 const OPTIONS: Record<string, [string, string, string]> = {
   after: ["Waits for other steps", "numbers, report", "The steps it waits for, by id. Leave it empty to start with the run."],
   not_before: ["Does not start before", "", "A wait counted from when the steps it waits for are done, or a date and time."],
@@ -222,6 +226,15 @@ watch(text, (value) => {
           </template>
           <label v-if="form.start.on === 'every'" class="vpf-line">Every <input v-model="form.start.minutes" type="number" min="1" class="vpf-field vpf-short" /> minutes</label>
           <input v-if="form.start.on === 'files'" v-model="form.start.paths" class="vpf-field vpf-mono" aria-label="Where files arrive" placeholder="invoices/inbox" />
+          <div v-for="(words, key) in START_DATES" :key="key" class="vpf-option">
+            <button type="button" role="switch" class="vpf-switch" :aria-checked="form.start[key].on" @click="form.start[key].on = !form.start[key].on">
+              <span aria-hidden="true"></span>{{ words[0] }}
+            </button>
+            <div v-if="form.start[key].on" class="vpf-option-body">
+              <TimePicker :time="form.start[key]" :field="key" :label="words[0]" date-only />
+              <span class="vpf-hint">{{ words[1] }}</span>
+            </div>
+          </div>
           <code class="vpf-code">{{ startCode }}</code>
         </div>
 

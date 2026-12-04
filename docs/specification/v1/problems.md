@@ -23,6 +23,8 @@ A checker MUST find each of these problems:
 | `start.time`           | A schedule's time is not `HH:MM` from `00:00` to `23:59`.                                  |
 | `start.minutes`        | A run every so many minutes is set to 0.                                                   |
 | `start.paths`          | A start on files names no path.                                                            |
+| `start.from`           | When runs may start from is not a date and time with its offset.                           |
+| `start.until`          | When runs may start until is not a date and time with its offset, or is not after from.    |
 | `limits.repeats`       | `limits.repeats` is not 1 to 100.                                                          |
 | `limits.deadline`      | `limits.deadline` is neither a date and time with its offset nor a duration above zero.    |
 | `limits.cost`          | `limits.cost` is not more than 0.                                                          |

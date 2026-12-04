@@ -2,6 +2,7 @@
 //
 // - Every example and every valid conformance plan becomes the editor's form and back again without a change.
 // - A time the person picks ("in 2 days", a date and a time) becomes the text the file holds, and back.
+// - The dates from and until which runs start are picked as dates and written in start.
 // - Under each choice, the editor shows the piece of the file it writes.
 // - A new plan and a new step are what a person starts from, and the checker finds only what is still to fill in.
 //
@@ -68,6 +69,12 @@ assert.deepEqual(
   ["plan.wish", "step.do", "proof.agent"],
   "a new plan needs only its words",
 );
+const dated = toForm(fresh);
+assert.equal(dated.start.from.on, false, "a new plan has no start date");
+assert.equal(dated.start.from.mode, "at", "a start date is picked on a calendar");
+Object.assign(dated.start.from, { on: true, date: "2027-01-15", clock: "08:00", offset: "-03:00" });
+assert.deepEqual(toPlan(dated).start, { on: "asked", from: "2027-01-15T08:00-03:00" }, "a start date is written in start");
+
 const added = toForm(fresh);
 added.steps.push(newStep(added.steps));
 assert.equal(toPlan(added).steps[1].id, "step-2", "a new step has an id no other step has");

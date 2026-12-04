@@ -26,6 +26,9 @@ Every object accepts only the fields named here.
 | `files`    | `paths`          | When a file matching one of `paths` changes. At least one path not blank.     |
 | `request`  |                  | When another program asks the runner.                                          |
 
+Any start may add `from` and `until`, dates and times with their offset such as `2027-01-15T00:00-03:00`: no run starts
+before `from` or after `until`. `until` comes after `from`. Use them only when the person names such dates.
+
 ## Limits
 
 | Field     | Default | Meaning                                                                                   |
@@ -108,6 +111,8 @@ A checker tells each problem by its reason. A plan with any problem may not run.
 | `start.time`           | A schedule's time is not `HH:MM`. Write it from `00:00` to `23:59`.                               |
 | `start.minutes`        | `every` is set to 0. Use 1 or more.                                                               |
 | `start.paths`          | A start on files names no path. Add a path inside the folder.                                     |
+| `start.from`           | `from` is not a date and time with its offset. Write it as `2027-01-15T00:00-03:00`.              |
+| `start.until`          | `until` is not a date and time with its offset, or is not after `from`.                           |
 | `limits.repeats`       | Not 1 to 100. Pick a number in that range.                                                        |
 | `limits.deadline`      | Not a date with its offset nor a duration above zero. Write `2027-01-15T18:00-03:00` or `P7D`.   |
 | `limits.cost`          | Not more than 0. Set a positive cost, or leave it out.                                            |

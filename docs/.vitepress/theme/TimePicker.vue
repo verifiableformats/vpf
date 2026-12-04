@@ -5,7 +5,7 @@ import { computed } from "vue";
 import { codeOf, fromTime, localOffset } from "./editor.js";
 
 type Time = { mode: string; amount: string; unit: string; date: string; clock: string; offset: string; text: string };
-const props = defineProps<{ time: Time; field: string; label: string }>();
+const props = defineProps<{ time: Time; field: string; label: string; dateOnly?: boolean }>();
 
 const modes = [
   ["in", "In some time"],
@@ -22,7 +22,7 @@ function mode(next: string) {
 
 <template>
   <div class="vpf-time">
-    <div v-if="time.mode !== 'text'" class="vpf-segs" role="group" :aria-label="`How to say ${label}`">
+    <div v-if="time.mode !== 'text' && !dateOnly" class="vpf-segs" role="group" :aria-label="`How to say ${label}`">
       <button
         v-for="[key, name] in modes"
         :key="key"
@@ -48,7 +48,7 @@ function mode(next: string) {
     </div>
     <div v-else class="vpf-line">
       <input v-model="time.text" class="vpf-field vpf-mono" :aria-label="label" />
-      <button type="button" class="vpf-link" @click="mode('in')">Pick it instead</button>
+      <button type="button" class="vpf-link" @click="mode(dateOnly ? 'at' : 'in')">Pick it instead</button>
     </div>
     <code class="vpf-code">{{ written ? codeOf(field, written) : `"${field}": (fill in above)` }}</code>
   </div>

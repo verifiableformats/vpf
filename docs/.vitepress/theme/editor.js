@@ -70,6 +70,11 @@ export const codeOf = (key, value) => `${JSON.stringify(key)}: ${inline(value)}`
 
 const off = () => ({ on: false, value: "" });
 const timeOff = () => ({ on: false, ...toTime("") });
+/** A date a person picks, off until they turn it on. */
+const dateOf = (object, key) => (has(object, key) ? { on: true, ...toTime(object[key]) } : { ...timeOff(), mode: "at" });
+
+/** The dates a start may have: no run starts before from or after until. */
+export const START_DATES = ["from", "until"];
 
 /** A step's options, the fields a step may go without. */
 export const STEP_OPTIONS = ["after", "not_before", "deadline", "choices", "when", "for_each"];
@@ -226,6 +231,8 @@ export function toForm(plan) {
       time: start.time ?? "",
       minutes: has(start, "minutes") ? String(start.minutes) : "",
       paths: joined(start.paths ?? []),
+      from: dateOf(start, "from"),
+      until: dateOf(start, "until"),
     },
     limits,
     limitsWritten: has(plan, "limits"),
@@ -237,7 +244,7 @@ export function toForm(plan) {
 export function toPlan(form) {
   const plan = { $schema: "vpf/1.1", wish: form.wish };
   const start = form.start;
-  if (start.on !== "asked" || start.written) {
+  if (start.on !== "asked" || start.written || START_DATES.some((key) => start[key].on)) {
     const written = { on: start.on };
     if (start.on === "schedule") {
       if (start.days.length) written.days = [...start.days];
@@ -246,6 +253,7 @@ export function toPlan(form) {
     }
     if (start.on === "every") written.minutes = Number(start.minutes);
     if (start.on === "files") written.paths = list(start.paths);
+    for (const key of START_DATES) if (start[key].on) written[key] = fromTime(start[key]);
     plan.start = written;
   }
   const limits = {};

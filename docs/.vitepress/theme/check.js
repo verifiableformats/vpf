@@ -14,6 +14,8 @@ export const REASONS = {
   "start.time": "A schedule's time is not HH:MM from 00:00 to 23:59.",
   "start.minutes": "A run every so many minutes is set to 0.",
   "start.paths": "A start on files names no path.",
+  "start.from": "When runs may start from is not a date and time with its offset.",
+  "start.until": "When runs may start until is not a date and time with its offset, or is not after from.",
   "limits.repeats": "Repeats are not 1 to 100.",
   "limits.deadline": "The deadline of a run is neither a date and time with its offset nor a duration above zero.",
   "limits.cost": "The cost of a run is not more than 0.",
@@ -109,7 +111,9 @@ function shape(plan) {
     const start = plan.start;
     if (!isObject(start) || !has(START, start.on)) wrong.push("start.on is not a kind of start");
     else {
-      only(start, ["on", ...START[start.on]], "start.");
+      only(start, ["on", "from", "until", ...START[start.on]], "start.");
+      may(start, "from", isText, "start.");
+      may(start, "until", isText, "start.");
       const tests = {
         days: (v) => Array.isArray(v) && v.every((d) => DAYS.includes(d)),
         dates: (v) => Array.isArray(v) && v.every(Number.isInteger),
@@ -280,6 +284,10 @@ export function check(text) {
   }
   if (start.on === "every" && start.minutes === 0) add(null, "start.minutes");
   if (start.on === "files" && start.paths.every(blank)) add(null, "start.paths");
+  if (has(start, "from") && !isDate(start.from)) add(null, "start.from");
+  if (has(start, "until") && (!isDate(start.until) || (has(start, "from") && isDate(start.from) && instant(start.until) <= instant(start.from)))) {
+    add(null, "start.until");
+  }
 
   const limits = plan.limits || {};
   if (has(limits, "repeats") && (limits.repeats < 1 || limits.repeats > 100)) add(null, "limits.repeats");

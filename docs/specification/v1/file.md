@@ -42,6 +42,15 @@ this version, and a checker MUST NOT read it as one.
 - `paths` is a list of paths or patterns inside the folder, where `*` stands for any text within a name. At least one
   MUST not be blank.
 
+Any start may also have `from` and `until`, each a date and time with its offset from UTC, written as a deadline's date
+is ([Deadlines](./file#deadlines)). No run starts before `from` or after `until`, however it is started; a run that
+started before `until` goes on until it ends. `until` MUST come after `from`. Without them, runs start whenever the
+start says.
+
+```json
+{ "on": "schedule", "dates": [1], "time": "08:00", "from": "2027-01-15T00:00-03:00", "until": "2027-06-30T23:59-03:00" }
+```
+
 A runner that cannot start a run in some way MUST say so when it is given the plan, and MUST NOT run it in another way.
 
 ## Limits

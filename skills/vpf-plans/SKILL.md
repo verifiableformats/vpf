@@ -88,7 +88,8 @@ a proof may also name its own step.
 `proof` is one proof or a list of 1 to 8, all of which must pass. List the cheapest first:
 
 1. `{ "by": "algorithm", "run": "..." }` passes when the command ends with 0, or
-   `{ "by": "algorithm", "needs": [...] }` passes when the folder holds what the needs name. Use exactly one of the two.
+   `{ "by": "algorithm", "needs": [...] }` passes when the folder holds what the needs name. Use exactly one of the two in a proof; to need both, write two
+   proofs, files first.
 2. `{ "by": "agent", "check": "..." }`: another agent, which only reads, finds `check` true. Its `agent` is never the
    step's own agent. Give it `"tools": ["read", "internet"]` when it must open sources on the web.
 3. `{ "by": "person", "ask": "..." }`: the person who asked approves, or the one `person` names; with a list of
