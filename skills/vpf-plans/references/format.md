@@ -33,7 +33,7 @@ before `from` or after `until`. `until` comes after `from`. Use them only when t
 
 | Field     | Default | Meaning                                                                                   |
 | --------- | ------- | ----------------------------------------------------------------------------------------- |
-| `repeats` | 3       | How many times refused work is done again before the person is asked. 1 to 100.           |
+| `repeats` | 3       | How many refused attempts of a step before the person is asked. 1 to 100.                 |
 | `deadline` |        | When a run must be done: a date with its offset, or a duration from its start. None when absent. |
 | `cost`    |         | The most one run may cost. More than 0.                                                   |
 | `month`   |         | The most all runs may cost together in a calendar month. More than 0.                     |

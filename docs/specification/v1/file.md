@@ -59,7 +59,7 @@ A runner that cannot start a run in some way MUST say so when it is given the pl
 
 | Field      | Default | Meaning                                                                                                  |
 | ---------- | ------- | -------------------------------------------------------------------------------------------------------- |
-| `repeats`  | 3       | How many times refused work may be done again before the person is asked whether to go on. 1 to 100.     |
+| `repeats`  | 3       | How many refused attempts of a step there may be before the person is asked whether to go on. 1 to 100.  |
 | `deadline` |         | When a run must be done ([Deadlines](./file#deadlines)), counted from when it starts. A run has no limit of time when absent. |
 | `cost`     |         | The most one run may cost, in the currency the runner reports costs in. More than 0.                     |
 | `month`    |         | The most all runs of the plan may cost together in a calendar month, in the same currency. More than 0.  |
