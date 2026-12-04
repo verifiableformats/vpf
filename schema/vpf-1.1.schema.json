@@ -106,8 +106,8 @@
         "person": { "$ref": "#/$defs/ids", "description": "Who does a person's step: one id or a list." },
         "plan": { "type": "string" },
         "asked": {
-          "description": "What a plan's step asks the plan it names: its {{asked}}, a text or an object of named texts. The step's do when absent.",
-          "oneOf": [{ "type": "string" }, { "type": "object", "additionalProperties": { "type": "string" } }]
+          "description": "What a plan's step asks the plan it names: its {{asked}}, a text or an object of named values. The step's do when absent.",
+          "oneOf": [{ "type": "string" }, { "type": "object" }]
         }
       }
     },

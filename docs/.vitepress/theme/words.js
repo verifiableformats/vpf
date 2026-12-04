@@ -100,7 +100,7 @@ export function words(plan) {
       run: step.by === "algorithm" ? step.run : undefined,
       plan: step.by === "plan" ? step.plan : undefined,
       asked: step.by !== "plan" ? undefined
-        : step.asked && typeof step.asked === "object" ? Object.entries(step.asked).map(([name, value]) => `${name}: ${value}`).join(", ")
+        : step.asked && typeof step.asked === "object" ? Object.keys(step.asked).sort().map((name) => `${name}: ${typeof step.asked[name] === "string" ? step.asked[name] : JSON.stringify(step.asked[name])}`).join(", ")
           : !blank(step.asked) ? step.asked : undefined,
       proofs,
       none: proofs.length ? undefined : NONE[step.by],

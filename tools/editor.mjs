@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { check } from "../docs/.vitepress/theme/check.js";
-import { codeOf, fromTime, newPlan, newStep, toForm, toPlan, toTime } from "../docs/.vitepress/theme/editor.js";
+import { codeOf, fromTime, isJsonValue, newPlan, newStep, toForm, toPlan, toTime } from "../docs/.vitepress/theme/editor.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
@@ -74,6 +74,11 @@ assert.equal(dated.start.from.on, false, "a new plan has no start date");
 assert.equal(dated.start.from.mode, "at", "a start date is picked on a calendar");
 Object.assign(dated.start.from, { on: true, date: "2027-01-15", clock: "08:00", offset: "-03:00" });
 assert.deepEqual(toPlan(dated).start, { on: "asked", from: "2027-01-15T08:00-03:00" }, "a start date is written in start");
+
+assert.equal(isJsonValue("3"), true, "a number is kept as JSON");
+assert.equal(isJsonValue("[1, 2]"), true, "a list is kept as JSON");
+assert.equal(isJsonValue("{{item}}"), false, "a reference is a text");
+assert.equal(isJsonValue(" "), false, "a blank is a text");
 
 const added = toForm(fresh);
 added.steps.push(newStep(added.steps));

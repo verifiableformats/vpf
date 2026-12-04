@@ -85,8 +85,11 @@ const isIds = (value) => isText(value) || isTexts(value);
 const isAnswers = (value) => isObject(value) && Object.values(value).every(isText);
 const blank = (value) => !isText(value) || value.trim() === "";
 
-/** The texts of what a plan's step asks: the text, or each text of the object. */
-const askedTexts = (asked) => (asked === undefined ? [] : isText(asked) ? [asked] : Object.values(asked));
+/** Every text inside a JSON value: itself, or the texts of its items and fields, however deep. */
+const textsIn = (value) =>
+  isText(value) ? [value] : Array.isArray(value) ? value.flatMap(textsIn) : isObject(value) ? Object.values(value).flatMap(textsIn) : [];
+/** The texts of what a plan's step asks: the text, or every text inside the object. */
+const askedTexts = (asked) => (asked === undefined ? [] : textsIn(asked));
 /** Whether what a plan's step asks says nothing: a blank text, an object with no field, or a field with a blank name. */
 const blankAsked = (asked) => (isText(asked) ? blank(asked) : Object.keys(asked).length === 0 || Object.keys(asked).some(blank));
 
@@ -150,7 +153,7 @@ function shape(plan) {
     need(step, "do", isText, where);
     need(step, "by", (v) => BY.includes(v), where);
     for (const key of ["run", "agent", "model", "plan", "deadline", "not_before", "for_each"]) may(step, key, isText, where);
-    may(step, "asked", (v) => isText(v) || isAnswers(v), where);
+    may(step, "asked", (v) => isText(v) || isObject(v), where);
     may(step, "one_by_one", (v) => typeof v === "boolean", where);
     for (const key of ["after", "choices"]) may(step, key, isTexts, where);
     may(step, "when", isAnswers, where);

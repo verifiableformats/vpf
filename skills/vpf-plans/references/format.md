@@ -66,7 +66,7 @@ days, such as `P30D`. Write a date with the offset of the people it is for, such
 | `tools`    | agent            | Only these kinds: `read`, `write`, `commands`, `internet`, `screen`.      |
 | `person`   | person           | An id, or a list of ids who deliver one answer together. The person who asked when absent. |
 | `plan`     | plan             | The name of another plan. Required. It gets `asked` as `{{asked}}`, `do` when absent, and answers with its last step's answer. |
-| `asked`    | plan             | What the other plan is asked, such as `"{{pick}}"`: the name alone, not the sentence of `do`. Or an object of named texts, such as `{ "piece": "{{item}}", "branch": "v3" }`, read there as `{{asked.piece}}`. |
+| `asked`    | plan             | What the other plan is asked, such as `"{{pick}}"`: the name alone, not the sentence of `do`. Or an object of named values (texts, numbers, lists, objects), such as `{ "piece": "{{item}}", "attempts": 2 }`, read there as `{{asked.piece}}`. |
 
 References: `{{id}}`, `{{id.field}}` for a field of a JSON answer, `{{asked}}`, `{{asked.field}}` for a field of an `asked` object, and `{{item}}` or `{{item.field}}` in
 a step with `for_each`. When each item has several things to say (a language and its reviewer), make the list JSON

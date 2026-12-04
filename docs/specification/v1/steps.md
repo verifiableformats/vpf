@@ -26,7 +26,7 @@ A step is one object:
 | `tools`    | `agent` only       | The only kinds of tools the agent may use ([Kinds of tools](./steps#kinds-of-tools)). Every kind when absent.                  |
 | `person`   | `person` only      | Who does it: the id of a named person, or a list of ids ([People](./steps#people)). The person when absent. |
 | `plan`     | `plan` only        | The name of another plan, which runs as this step. Required for a plan.                           |
-| `asked`    | `plan` only        | What the step asks the plan it names: its `{{asked}}`. A text that is not blank, or an object of named texts ([A plan's step](./running#a-plan-s-step)). The step's `do` when absent. |
+| `asked`    | `plan` only        | What the step asks the plan it names: its `{{asked}}`. A text that is not blank, or an object of named values ([A plan's step](./running#a-plan-s-step)). The step's `do` when absent. |
 
 ## Who does a step
 
@@ -155,10 +155,10 @@ A text of a step may name what came before it:
 - `{{id.field}}` is a field of that answer, when the answer is a JSON object. A field of a field is `{{id.field.field}}`.
 - `{{asked}}` is what the run was started with: the person's words when asked, what the starting event carried, or,
   in a plan run as a step, that step's `asked`, or its `do` when absent ([A plan's step](./running#a-plan-s-step)).
-- `{{asked.field}}` is a field of it, when it is a JSON object, as a plan's step asks with an object of named texts.
+- `{{asked.field}}` is a field of it, when it is a JSON object, as a plan's step asks with an object of named values.
 - `{{item}}` is the item a step with `for_each` is done for, and `{{item.field}}` a field of it.
 
-Spaces inside the braces are ignored. The texts that may hold references are a step's `do`, `run`, `agent`, `asked` (each of its texts, when it is an object) and
+Spaces inside the braces are ignored. The texts that may hold references are a step's `do`, `run`, `agent`, `asked` (every text inside it, when it is an object) and
 the ids of its `person`, and the `run`, `check`, `ask`, `agent` and the ids of `person` of its proofs and the paths of their
 needs. `model` and `tools` never hold references: what a step may use is written in the plan. A reference in the
 work of a step MUST name `asked` or a step this step waits for. A proof is asked after the work it proves, so a reference in a proof MAY also name its own step.

@@ -76,6 +76,19 @@ const dateOf = (object, key) => (has(object, key) ? { on: true, ...toTime(object
 /** The dates a start may have: no run starts before from or after until. */
 export const START_DATES = ["from", "until"];
 
+/** Whether a text a person typed is a JSON value other than a text: a number, true, false, null, a list or an object. */
+export function isJsonValue(text) {
+  if (String(text ?? "").trim() === "") return false;
+  try {
+    return typeof JSON.parse(text) !== "string";
+  } catch {
+    return false;
+  }
+}
+
+/** The value a named value of `asked` holds: the JSON it was written as, or the text. */
+const valueOf = (field) => (field.json && isJsonValue(field.value) ? JSON.parse(field.value) : field.value);
+
 /** A step's options, the fields a step may go without. */
 export const STEP_OPTIONS = ["after", "not_before", "deadline", "choices", "when", "for_each", "one_by_one"];
 /** The options that are only on or off. */
@@ -170,7 +183,9 @@ function stepToForm(step) {
     tools: has(step, "tools") ? [...step.tools] : null,
     plan: step.plan ?? "",
     asked: typeof step.asked === "string" ? step.asked : null,
-    askedFields: step.asked && typeof step.asked === "object" ? Object.entries(step.asked).map(([name, value]) => ({ name, value })) : null,
+    askedFields: step.asked && typeof step.asked === "object"
+      ? Object.entries(step.asked).map(([name, value]) => (typeof value === "string" ? { name, value, json: false } : { name, value: JSON.stringify(value), json: true }))
+      : null,
     options,
     proofs: proofs.map(proofToForm),
     open: false,
@@ -191,7 +206,7 @@ function stepToPlan(form) {
   }
   if (form.by === "plan") {
     step.plan = form.plan;
-    if (form.askedFields) step.asked = Object.fromEntries(form.askedFields.map((field) => [field.name, field.value]));
+    if (form.askedFields) step.asked = Object.fromEntries(form.askedFields.map((field) => [field.name, valueOf(field)]));
     else if (form.asked !== null) step.asked = form.asked;
   }
   for (const key of STEP_OPTIONS) {

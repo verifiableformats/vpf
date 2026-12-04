@@ -100,13 +100,14 @@ step's `asked`, or its `do` when absent, with its references filled, as an argum
 that opens accounts for `{{pick}}` asks the plan `"{{pick}}"`, the name alone. Its answer, as a function returns, is
 the answer of its last step. The limits of the plan that called it hold over it too.
 
-To give the plan more than one thing, `asked` is an object of named texts, each with its references filled. The plan
-gets it as a JSON object: `{{asked}}` is the whole object written as JSON, and `{{asked.name}}` is one of its texts.
-The object MUST have at least one field, and no name MAY be blank.
+To give the plan more than one thing, `asked` is an object of named values: texts, numbers, `true` or `false`, `null`,
+lists and objects, as JSON has them. Every text inside it, however deep, has its references filled. The plan gets it
+as a JSON object: `{{asked}}` is the whole object written as JSON, and `{{asked.name}}` is one of its values, written
+as JSON when it is not a text. The object MUST have at least one field, and no name MAY be blank.
 
 ```json
 { "id": "round", "do": "Build the round {{item}}.", "by": "plan", "plan": "round", "for_each": "pieces",
-  "asked": { "piece": "{{item}}", "branch": "v3" } }
+  "asked": { "piece": "{{item}}", "branch": "v3", "attempts": 2, "files": ["notes/{{item}}.md"] } }
 ```
 
 ## Waiting

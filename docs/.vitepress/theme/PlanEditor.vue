@@ -3,7 +3,7 @@
 // the file the choice writes, so the person learns the format as they go. Nothing leaves the browser.
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { check, REASONS } from "./check.js";
-import { codeOf, LIMITS, newPlan, newProof, newStep, toForm, toPlan } from "./editor.js";
+import { codeOf, isJsonValue, LIMITS, newPlan, newProof, newStep, toForm, toPlan } from "./editor.js";
 import PlanWords from "./PlanWords.vue";
 import TimePicker from "./TimePicker.vue";
 
@@ -309,17 +309,17 @@ watch(text, (value) => {
             <input v-model="step.plan" class="vpf-field vpf-mono" aria-label="The plan it calls" placeholder="the other plan's name, such as onboarding" />
             <div class="vpf-segs" role="group" aria-label="What it asks that plan">
               <button type="button" :aria-pressed="!step.askedFields" @click="step.askedFields = null">One text</button>
-              <button type="button" :aria-pressed="!!step.askedFields" @click="step.askedFields = step.askedFields ?? [{ name: '', value: step.asked ?? '' }]">Named texts</button>
+              <button type="button" :aria-pressed="!!step.askedFields" @click="step.askedFields = step.askedFields ?? [{ name: '', value: step.asked ?? '', json: false }]">Named values</button>
             </div>
             <input v-if="!step.askedFields" :value="step.asked ?? ''" class="vpf-field" aria-label="What it asks that plan" placeholder="what it asks that plan (by default, what to do above)" @input="step.asked = ($event.target as HTMLInputElement).value || null" />
             <template v-else>
               <div v-for="(field, at) in step.askedFields" :key="at" class="vpf-line">
-                <input v-model="field.name" class="vpf-field vpf-mono vpf-short-name" aria-label="Name of the text" placeholder="name, such as piece" />
-                <input v-model="field.value" class="vpf-field" aria-label="The named text" placeholder="its text, such as {{item}}" />
-                <button v-if="step.askedFields.length > 1" type="button" class="vpf-icon" aria-label="Remove this text" @click="step.askedFields.splice(at, 1)">✕</button>
+                <input v-model="field.name" class="vpf-field vpf-mono vpf-short-name" aria-label="Name of the value" placeholder="name, such as piece" />
+                <input v-model="field.value" class="vpf-field" aria-label="The named value" placeholder="its value, such as {{item}} or 3" @input="field.json = isJsonValue(field.value)" />
+                <button v-if="step.askedFields.length > 1" type="button" class="vpf-icon" aria-label="Remove this value" @click="step.askedFields.splice(at, 1)">✕</button>
               </div>
-              <button type="button" class="vpf-link" @click="step.askedFields.push({ name: '', value: '' })">+ Another named text</button>
-              <span v-pre class="vpf-hint">The other plan reads each one as {{asked.name}}.</span>
+              <button type="button" class="vpf-link" @click="step.askedFields.push({ name: '', value: '', json: false })">+ Another named value</button>
+              <span v-pre class="vpf-hint">The other plan reads each one as {{asked.name}}. A number, true, false, a list [ ] or an object { } is kept as JSON; anything else is a text.</span>
             </template>
           </template>
           <code class="vpf-code">{{ stepCode(step) }}</code>
