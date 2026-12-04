@@ -77,7 +77,9 @@ const dateOf = (object, key) => (has(object, key) ? { on: true, ...toTime(object
 export const START_DATES = ["from", "until"];
 
 /** A step's options, the fields a step may go without. */
-export const STEP_OPTIONS = ["after", "not_before", "deadline", "choices", "when", "for_each"];
+export const STEP_OPTIONS = ["after", "not_before", "deadline", "choices", "when", "for_each", "one_by_one"];
+/** The options that are only on or off. */
+const SWITCHES = new Set(["one_by_one"]);
 const TIMES = new Set(["not_before", "deadline"]);
 
 function needToForm(need) {
@@ -148,6 +150,7 @@ function stepToForm(step) {
   const options = {};
   for (const key of STEP_OPTIONS) {
     if (TIMES.has(key)) options[key] = has(step, key) ? { on: true, ...toTime(step[key]) } : timeOff();
+    else if (SWITCHES.has(key)) options[key] = { on: step[key] === true, value: "" };
     else if (key === "when") {
       options[key] = has(step, key)
         ? { on: true, value: Object.entries(step.when).map(([id, answer]) => `${id}: ${answer}`).join(", ") }
@@ -166,7 +169,8 @@ function stepToForm(step) {
     model: step.model ?? "",
     tools: has(step, "tools") ? [...step.tools] : null,
     plan: step.plan ?? "",
-    asked: has(step, "asked") ? step.asked : null,
+    asked: typeof step.asked === "string" ? step.asked : null,
+    askedFields: step.asked && typeof step.asked === "object" ? Object.entries(step.asked).map(([name, value]) => ({ name, value })) : null,
     options,
     proofs: proofs.map(proofToForm),
     open: false,
@@ -187,12 +191,14 @@ function stepToPlan(form) {
   }
   if (form.by === "plan") {
     step.plan = form.plan;
-    if (form.asked !== null) step.asked = form.asked;
+    if (form.askedFields) step.asked = Object.fromEntries(form.askedFields.map((field) => [field.name, field.value]));
+    else if (form.asked !== null) step.asked = form.asked;
   }
   for (const key of STEP_OPTIONS) {
     const option = form.options[key];
     if (!option?.on) continue;
     if (TIMES.has(key)) step[key] = fromTime(option);
+    else if (SWITCHES.has(key)) step[key] = true;
     else if (key === "after" || key === "choices") step[key] = list(option.value);
     else if (key === "when") {
       step.when = Object.fromEntries(

@@ -58,7 +58,9 @@ function whenWords(step, waits) {
   if (step.when && typeof step.when === "object") {
     for (const [id, answer] of Object.entries(step.when)) said.push(`Only when ${id} answers “${answer}”.`);
   }
-  if (!blank(step.for_each)) said.push(`Once for each item of ${step.for_each}, all at the same time.`);
+  if (!blank(step.for_each)) {
+    said.push(`Once for each item of ${step.for_each}, ${step.one_by_one === true ? "one after the other" : "all at the same time"}.`);
+  }
   if (!blank(step.not_before)) said.push(notBeforeWords(step.not_before, waits));
   if (!blank(step.deadline)) said.push(`It must be done ${deadlineWords(step.deadline)}.`);
   return said;
@@ -97,7 +99,9 @@ export function words(plan) {
       when: whenWords(step, Array.isArray(step.after) ? step.after : n > 0 ? [plan.steps[n - 1].id] : []),
       run: step.by === "algorithm" ? step.run : undefined,
       plan: step.by === "plan" ? step.plan : undefined,
-      asked: step.by === "plan" && !blank(step.asked) ? step.asked : undefined,
+      asked: step.by !== "plan" ? undefined
+        : step.asked && typeof step.asked === "object" ? Object.entries(step.asked).map(([name, value]) => `${name}: ${value}`).join(", ")
+          : !blank(step.asked) ? step.asked : undefined,
       proofs,
       none: proofs.length ? undefined : NONE[step.by],
       behind: step.on_fail === "agent" ? BEHIND : undefined,

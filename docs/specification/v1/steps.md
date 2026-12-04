@@ -18,6 +18,7 @@ A step is one object:
 | `choices`  | any step           | The answers it may give: 2 or more texts, none blank and none twice ([Choices](./steps#choices)).  |
 | `when`     | any step           | The one answer of an earlier step it is for, as `{ "id": "answer" }` ([Choices](./steps#choices)). |
 | `for_each` | any step           | An earlier step whose answer is a list: this step is done once for each item ([Each item](./steps#each-item)). |
+| `one_by_one` | a step with `for_each` | `true`: its items are done one after the other, not at the same time ([Each item](./steps#each-item)). |
 | `run`      | `algorithm` only   | The command line. Required for an algorithm.                                                      |
 | `on_fail`  | `algorithm` only   | `agent`: an agent is put behind the command ([An algorithm's step](./running#an-algorithm-s-step)).                                        |
 | `agent`    | `agent` only       | A named agent, from those the runner knows. Any agent the runner chooses when absent.             |
@@ -25,7 +26,7 @@ A step is one object:
 | `tools`    | `agent` only       | The only kinds of tools the agent may use ([Kinds of tools](./steps#kinds-of-tools)). Every kind when absent.                  |
 | `person`   | `person` only      | Who does it: the id of a named person, or a list of ids ([People](./steps#people)). The person when absent. |
 | `plan`     | `plan` only        | The name of another plan, which runs as this step. Required for a plan.                           |
-| `asked`    | `plan` only        | What the step asks the plan it names: its `{{asked}}`. Not blank. The step's `do` when absent.     |
+| `asked`    | `plan` only        | What the step asks the plan it names: its `{{asked}}`. A text that is not blank, or an object of named texts ([A plan's step](./running#a-plan-s-step)). The step's `do` when absent. |
 
 ## Who does a step
 
@@ -116,6 +117,14 @@ A step with `for_each` is done once for each item of the answer of the step it n
 waits for. In its texts, `{{item}}` is the item it is done for. The items are done at the same time, and each one is
 proven, refused and done again on its own ([Each item](./running#each-item)).
 
+With `"one_by_one": true`, each item is done only when the one before it has passed, as when the items share a
+repository or a machine that only one may use at a time. `one_by_one` MAY appear only in a step with `for_each`.
+
+```json
+{ "id": "rounds", "do": "Build the round {{item}}.", "by": "plan", "plan": "round", "for_each": "pieces",
+  "one_by_one": true }
+```
+
 ```json
 { "id": "pages",     "do": "List the help pages, one per line.", "by": "algorithm", "run": "ls help/en" },
 { "id": "translate", "do": "Translate help/en/{{item}} to help/es/{{item}}.", "by": "agent", "for_each": "pages",
@@ -146,9 +155,10 @@ A text of a step may name what came before it:
 - `{{id.field}}` is a field of that answer, when the answer is a JSON object. A field of a field is `{{id.field.field}}`.
 - `{{asked}}` is what the run was started with: the person's words when asked, what the starting event carried, or,
   in a plan run as a step, that step's `asked`, or its `do` when absent ([A plan's step](./running#a-plan-s-step)).
+- `{{asked.field}}` is a field of it, when it is a JSON object, as a plan's step asks with an object of named texts.
 - `{{item}}` is the item a step with `for_each` is done for, and `{{item.field}}` a field of it.
 
-Spaces inside the braces are ignored. The texts that may hold references are a step's `do`, `run`, `agent`, `asked` and
+Spaces inside the braces are ignored. The texts that may hold references are a step's `do`, `run`, `agent`, `asked` (each of its texts, when it is an object) and
 the ids of its `person`, and the `run`, `check`, `ask`, `agent` and the ids of `person` of its proofs and the paths of their
 needs. `model` and `tools` never hold references: what a step may use is written in the plan. A reference in the
 work of a step MUST name `asked` or a step this step waits for. A proof is asked after the work it proves, so a reference in a proof MAY also name its own step.

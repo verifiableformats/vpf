@@ -134,6 +134,7 @@ select.vpf-field { appearance: auto; }
 .vpf-wish-field { font-size: 1.05rem; font-weight: 500; }
 .vpf-mono { font-family: var(--vp-font-family-mono); font-size: 0.86rem; }
 .vpf-short { width: 6.5rem; }
+.vpf-line > .vpf-short-name { flex: 0 1 10rem; }
 .vpf-clock { width: 8rem; }
 .vpf-date { width: 11rem; }
 .vpf-code { justify-self: start; max-width: 100%; overflow-wrap: anywhere; font: 0.78rem/1.5 var(--vp-font-family-mono); color: var(--vp-c-text-2); background: var(--vp-c-bg-alt); border: 1px dashed var(--vp-c-divider); border-radius: 6px; padding: 3px 8px; }

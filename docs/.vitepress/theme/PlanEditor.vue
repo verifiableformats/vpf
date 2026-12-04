@@ -58,6 +58,7 @@ const OPTIONS: Record<string, [string, string, string]> = {
   choices: ["Ends in a choice", "yes, no", "The answers this step may give. Later steps can run on one of them."],
   when: ["Runs only on one path", "review: yes", "The step that chose, and the answer that makes this step run."],
   for_each: ["Runs once per item", "applications", "The step whose answer lists the items, one per line. Write {{item}} in what to do."],
+  one_by_one: ["Does the items one after the other", "", "With Runs once per item: each item starts when the one before it has passed, as when they share a repository."],
 };
 const LIMIT_WORDS: Record<string, [string, string, string]> = {
   repeats: ["Tries before a person decides", "3", "From 1 to 100. After that many refusals, who asked for the run decides."],
@@ -306,7 +307,20 @@ watch(text, (value) => {
           </template>
           <template v-if="step.by === 'plan'">
             <input v-model="step.plan" class="vpf-field vpf-mono" aria-label="The plan it calls" placeholder="the other plan's name, such as onboarding" />
-            <input :value="step.asked ?? ''" class="vpf-field" aria-label="What it asks that plan" placeholder="what it asks that plan (by default, what to do above)" @input="step.asked = ($event.target as HTMLInputElement).value || null" />
+            <div class="vpf-segs" role="group" aria-label="What it asks that plan">
+              <button type="button" :aria-pressed="!step.askedFields" @click="step.askedFields = null">One text</button>
+              <button type="button" :aria-pressed="!!step.askedFields" @click="step.askedFields = step.askedFields ?? [{ name: '', value: step.asked ?? '' }]">Named texts</button>
+            </div>
+            <input v-if="!step.askedFields" :value="step.asked ?? ''" class="vpf-field" aria-label="What it asks that plan" placeholder="what it asks that plan (by default, what to do above)" @input="step.asked = ($event.target as HTMLInputElement).value || null" />
+            <template v-else>
+              <div v-for="(field, at) in step.askedFields" :key="at" class="vpf-line">
+                <input v-model="field.name" class="vpf-field vpf-mono vpf-short-name" aria-label="Name of the text" placeholder="name, such as piece" />
+                <input v-model="field.value" class="vpf-field" aria-label="The named text" placeholder="its text, such as {{item}}" />
+                <button v-if="step.askedFields.length > 1" type="button" class="vpf-icon" aria-label="Remove this text" @click="step.askedFields.splice(at, 1)">✕</button>
+              </div>
+              <button type="button" class="vpf-link" @click="step.askedFields.push({ name: '', value: '' })">+ Another named text</button>
+              <span v-pre class="vpf-hint">The other plan reads each one as {{asked.name}}.</span>
+            </template>
           </template>
           <code class="vpf-code">{{ stepCode(step) }}</code>
 
@@ -381,6 +395,7 @@ watch(text, (value) => {
                 </button>
                 <div v-if="step.options[key].on" class="vpf-option-body">
                   <TimePicker v-if="key === 'not_before' || key === 'deadline'" :time="step.options[key]" :field="key" :label="words[0]" />
+                  <code v-else-if="key === 'one_by_one'" class="vpf-code">{{ optionCode(step, key) }}</code>
                   <template v-else>
                     <input v-model="step.options[key].value" class="vpf-field" :aria-label="words[0]" :placeholder="words[1]" />
                     <code class="vpf-code">{{ optionCode(step, key) }}</code>

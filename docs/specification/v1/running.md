@@ -63,7 +63,9 @@ The items of a step with `for_each` come from the answer of the step it names: t
 answer is one, or else each line that is not blank, with the spaces at its ends left out. An item that is not a text is
 written as JSON when it fills a reference.
 
-Each item is done as the step says, with `{{item}}` filled, and the items are done at the same time. Each one is
+Each item is done as the step says, with `{{item}}` filled, and the items are done at the same time, or one after the
+other with `one_by_one`: then an item starts only when the one before it has passed, and a refused item is done again
+before the next starts. Each one is
 proven, refused and done again on its own. The step has passed when every item has passed, and its answer is a JSON
 array of the answers of the items, in the order of the items. With no item, the step has passed with the answer `[]`.
 Before a step is done for more than 200 items, the runner MUST ask the person whether to go on.
@@ -97,6 +99,15 @@ The plan a step names is run in the same folder, so the files each makes are the
 step's `asked`, or its `do` when absent, with its references filled, as an argument is given to a function: a step
 that opens accounts for `{{pick}}` asks the plan `"{{pick}}"`, the name alone. Its answer, as a function returns, is
 the answer of its last step. The limits of the plan that called it hold over it too.
+
+To give the plan more than one thing, `asked` is an object of named texts, each with its references filled. The plan
+gets it as a JSON object: `{{asked}}` is the whole object written as JSON, and `{{asked.name}}` is one of its texts.
+The object MUST have at least one field, and no name MAY be blank.
+
+```json
+{ "id": "round", "do": "Build the round {{item}}.", "by": "plan", "plan": "round", "for_each": "pieces",
+  "asked": { "piece": "{{item}}", "branch": "v3" } }
+```
 
 ## Waiting
 

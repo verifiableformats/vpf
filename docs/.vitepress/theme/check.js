@@ -24,7 +24,7 @@ export const REASONS = {
   "step.duplicate": "Two steps have the same id.",
   "step.do": "A step does not say what to do.",
   "step.run": "An algorithm has no command, or a step done by someone else has one.",
-  "step.plan": "A step done by a plan names none, or a step done by someone else names one or says what it asks one; or what a plan's step asks is blank.",
+  "step.plan": "A step done by a plan names none, or a step done by someone else names one or says what it asks one; or what a plan's step asks is blank, an object with no field, or has a field with a blank name.",
   "step.agent": "A step no agent does chooses an agent, a model or tools.",
   "step.on_fail": "A step that is not an algorithm has someone behind it.",
   "step.person": "A step that is not a person's names a person, or names a blank id, no id or an id twice.",
@@ -34,6 +34,7 @@ export const REASONS = {
   "step.choices": "A step has fewer than 2 choices, a blank one, or one twice.",
   "step.when": "A step is not for one answer of a step it waits for and that has that choice.",
   "step.for_each": "A step is done for each item of a step it does not wait for.",
+  "step.one_by_one": "A step does its items one by one but is not done for each item.",
   "proof.missing": "A step an agent does has no proof.",
   "proof.count": "A step has more than 8 proofs.",
   "proof.algorithm": "A proof by an algorithm has neither a command nor needs, or has both.",
@@ -68,7 +69,7 @@ const NEED = {
   repository: { required: ["path"], optional: ["branch"] },
 };
 const STEP_FIELDS = [
-  "id", "do", "by", "proof", "after", "deadline", "not_before", "choices", "when", "for_each",
+  "id", "do", "by", "proof", "after", "deadline", "not_before", "choices", "when", "for_each", "one_by_one",
   "run", "on_fail", "agent", "model", "tools", "person", "plan", "asked",
 ];
 const PROOF_FIELDS = ["by", "run", "needs", "check", "agent", "model", "tools", "ask", "person", "back_to"];
@@ -83,6 +84,11 @@ const isTexts = (value) => Array.isArray(value) && value.every(isText);
 const isIds = (value) => isText(value) || isTexts(value);
 const isAnswers = (value) => isObject(value) && Object.values(value).every(isText);
 const blank = (value) => !isText(value) || value.trim() === "";
+
+/** The texts of what a plan's step asks: the text, or each text of the object. */
+const askedTexts = (asked) => (asked === undefined ? [] : isText(asked) ? [asked] : Object.values(asked));
+/** Whether what a plan's step asks says nothing: a blank text, an object with no field, or a field with a blank name. */
+const blankAsked = (asked) => (isText(asked) ? blank(asked) : Object.keys(asked).length === 0 || Object.keys(asked).some(blank));
 
 /** The proofs of a step, as a list. */
 export const proofsOf = (step) => (!has(step, "proof") ? [] : Array.isArray(step.proof) ? step.proof : [step.proof]);
@@ -143,7 +149,9 @@ function shape(plan) {
     need(step, "id", isText, where);
     need(step, "do", isText, where);
     need(step, "by", (v) => BY.includes(v), where);
-    for (const key of ["run", "agent", "model", "plan", "asked", "deadline", "not_before", "for_each"]) may(step, key, isText, where);
+    for (const key of ["run", "agent", "model", "plan", "deadline", "not_before", "for_each"]) may(step, key, isText, where);
+    may(step, "asked", (v) => isText(v) || isAnswers(v), where);
+    may(step, "one_by_one", (v) => typeof v === "boolean", where);
     for (const key of ["after", "choices"]) may(step, key, isTexts, where);
     may(step, "when", isAnswers, where);
     may(step, "person", isIds, where);
@@ -248,7 +256,7 @@ function texts(step) {
     proofs.push(proof.run, proof.check, proof.ask, proof.agent, ...idsOf(proof.person));
     for (const item of proof.needs || []) proofs.push(item.path);
   }
-  const work = [step.do, step.run, step.agent, step.asked, ...idsOf(step.person)];
+  const work = [step.do, step.run, step.agent, ...askedTexts(step.asked), ...idsOf(step.person)];
   return { work: work.filter(isText), proofs: proofs.filter(isText) };
 }
 
@@ -305,7 +313,7 @@ export function check(text) {
     seen.add(step.id);
     if (blank(step.do)) add(id, "step.do");
     if (step.by === "algorithm" ? blank(step.run) : has(step, "run")) add(id, "step.run");
-    if (step.by === "plan" ? blank(step.plan) || (has(step, "asked") && blank(step.asked)) : has(step, "plan") || has(step, "asked")) {
+    if (step.by === "plan" ? blank(step.plan) || (has(step, "asked") && blankAsked(step.asked)) : has(step, "plan") || has(step, "asked")) {
       add(id, "step.plan");
     }
     if (step.by !== "agent" && (has(step, "agent") || has(step, "model") || has(step, "tools"))) add(id, "step.agent");
@@ -331,6 +339,7 @@ export function check(text) {
       if (name === undefined || more.length || !fits) add(id, "step.when");
     }
     if (has(step, "for_each") && !waited[n].has(ids.indexOf(step.for_each))) add(id, "step.for_each");
+    if (has(step, "one_by_one") && !has(step, "for_each")) add(id, "step.one_by_one");
 
     const proofs = proofsOf(step);
     if (step.by === "agent" && proofs.length === 0) add(id, "proof.missing");

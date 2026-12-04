@@ -97,6 +97,7 @@
         "choices": { "type": "array", "items": { "type": "string" } },
         "when": { "type": "object", "additionalProperties": { "type": "string" }, "description": "The one answer of an earlier step it is for." },
         "for_each": { "type": "string", "description": "An earlier step whose answer is a list." },
+        "one_by_one": { "type": "boolean", "description": "With for_each: true does the items one after the other." },
         "run": { "type": "string" },
         "on_fail": { "const": "agent" },
         "agent": { "type": "string" },
@@ -104,7 +105,10 @@
         "tools": { "type": "array", "items": { "enum": ["read", "write", "commands", "internet", "screen"] } },
         "person": { "$ref": "#/$defs/ids", "description": "Who does a person's step: one id or a list." },
         "plan": { "type": "string" },
-        "asked": { "type": "string", "description": "What a plan's step asks the plan it names: its {{asked}}. The step's do when absent." }
+        "asked": {
+          "description": "What a plan's step asks the plan it names: its {{asked}}, a text or an object of named texts. The step's do when absent.",
+          "oneOf": [{ "type": "string" }, { "type": "object", "additionalProperties": { "type": "string" } }]
+        }
       }
     },
     "proof": {
