@@ -6,6 +6,8 @@ title: What is VPF?
 
 VPF, the Verifiable Plan Format, is one way to write any plan, so that any program can run it.
 
+<AgentPrompt />
+
 VPF is a file format for plans. A person or a machine writes the plan, and a program reads it, checks it and runs it,
 step by step. Every step says how we will know it is done, before the work begins.
 

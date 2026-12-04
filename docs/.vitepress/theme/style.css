@@ -222,3 +222,16 @@ select.vpf-field { appearance: auto; }
   .vpf-step-head { flex-wrap: wrap; gap: 6px; }
   .vpf-step-head .vpf-grow { display: none; }
 }
+
+/* The prompt for agents, at the top of the first page. */
+.vpf-pane.vpf-agent-prompt > header { font: 400 1rem/1.5 var(--vp-font-family-base); background: var(--vp-c-bg); display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--vp-c-divider); }
+.vpf-agent-prompt header div { display: grid; gap: 2px; }
+.vpf-agent-prompt header b { font-weight: 600; color: var(--vp-c-text-1); }
+.vpf-agent-prompt header span { color: var(--vp-c-text-2); font-size: 0.9rem; line-height: 1.5; }
+.vpf-agent-prompt button { font-family: var(--vp-font-family-base); flex: none; min-width: 9.5rem; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; background: var(--vp-button-brand-bg); color: var(--vp-button-brand-text, #fff); border: 1px solid var(--vp-button-brand-border); cursor: pointer; transition: background-color 0.15s; }
+.vpf-agent-prompt button:hover { background: var(--vp-button-brand-hover-bg); }
+.vpf-agent-prompt button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
+.vp-doc .vpf-agent-prompt pre { margin: 0; padding: 14px 16px; max-height: 16rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.82rem/1.6 var(--vp-font-family-mono); color: var(--vp-c-text-1); background: var(--vp-c-bg-alt); }
+@media (max-width: 560px) {
+  .vpf-pane.vpf-agent-prompt > header { flex-direction: column; align-items: stretch; }
+}
