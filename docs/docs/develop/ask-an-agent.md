@@ -2,8 +2,7 @@
 
 Any agent that can write JSON can write a plan in VPF. Give it the wish and the rules, then check what it writes.
 
-The quickest way is to paste this prompt into your agent once. It tells the agent where the rules are, in the first
-way it can reach them, and to check every plan it writes.
+The quickest way is the prompt below.
 
 <AgentPrompt />
 

@@ -24,16 +24,26 @@ async function copy() {
 </script>
 
 <template>
-  <section class="vpf-pane vpf-agent-prompt" aria-labelledby="vpf-agent-prompt-title">
-    <header>
-      <div>
-        <b id="vpf-agent-prompt-title">Start with your agent</b>
-        <span>Paste this into your agent. It tells the agent where the rules are and to check every plan.</span>
-      </div>
-      <button type="button" @click="copy" :aria-live="copied ? 'polite' : 'off'">
-        {{ copied ? "Copied" : "Copy the prompt" }}
+  <figure class="vpf-agent-prompt">
+    <div class="vpf-agent-prompt-box">
+      <pre id="vpf-agent-prompt" tabindex="0">{{ AGENT_PROMPT }}</pre>
+      <button
+        type="button"
+        :class="{ copied }"
+        :aria-label="copied ? 'Copied' : 'Copy the prompt'"
+        :title="copied ? 'Copied' : 'Copy the prompt'"
+        @click="copy"
+      >
+        <svg v-if="!copied" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="9" y="9" width="11" height="11" rx="2" />
+          <path d="M5 15V6a2 2 0 0 1 2-2h8" />
+        </svg>
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
       </button>
-    </header>
-    <pre id="vpf-agent-prompt" tabindex="0">{{ AGENT_PROMPT }}</pre>
-  </section>
+    </div>
+    <figcaption>
+      Paste this into your agent before you ask it for a plan. It tells the agent where the rules of VPF are, and to
+      check every plan before giving it to you.
+    </figcaption>
+  </figure>
 </template>
