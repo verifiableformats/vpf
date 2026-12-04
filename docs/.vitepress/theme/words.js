@@ -63,6 +63,7 @@ function whenWords(step, waits) {
   }
   if (!blank(step.not_before)) said.push(notBeforeWords(step.not_before, waits));
   if (!blank(step.deadline)) said.push(`It must be done ${deadlineWords(step.deadline)}.`);
+  if (step.irreversible === true) said.push("It cannot be undone: the person who asked approves before it starts.");
   return said;
 }
 
@@ -85,8 +86,13 @@ function proofWords(proof) {
 export function words(plan) {
   return (plan.steps || []).map((step, n) => {
     const proofs = proofsOf(step).map((proof) => {
+      const said = { ...proofWords(proof) };
+      if (proof.when && typeof proof.when === "object") {
+        said.when = Object.entries(proof.when).map(([id, answer]) => `Only when ${id} answers “${answer}”.`).join(" ");
+      }
       const back = Array.isArray(proof.back_to) && proof.back_to.length ? proof.back_to : undefined;
-      return back ? { ...proofWords(proof), back: `If it refuses, the work may go back to ${names(back, "or")}.` } : proofWords(proof);
+      if (back) said.back = `If it refuses, the work may go back to ${names(back, "or")}.`;
+      return said;
     });
     return {
       n: n + 1,

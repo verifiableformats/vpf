@@ -90,9 +90,21 @@ export function isJsonValue(text) {
 const valueOf = (field) => (field.json && isJsonValue(field.value) ? JSON.parse(field.value) : field.value);
 
 /** A step's options, the fields a step may go without. */
-export const STEP_OPTIONS = ["after", "not_before", "deadline", "choices", "when", "for_each", "one_by_one"];
+export const STEP_OPTIONS = ["after", "not_before", "deadline", "choices", "when", "for_each", "one_by_one", "irreversible"];
 /** The options that are only on or off. */
-const SWITCHES = new Set(["one_by_one"]);
+const SWITCHES = new Set(["one_by_one", "irreversible"]);
+
+/** A `when` as the editor writes it: "review: yes". */
+const answersText = (when) => Object.entries(when).map(([id, answer]) => `${id}: ${answer}`).join(", ");
+
+/** A `when` from what the editor wrote. */
+const answersOf = (text) =>
+  Object.fromEntries(
+    list(text).map((pair) => {
+      const at = pair.indexOf(":");
+      return at < 0 ? [pair.trim(), ""] : [pair.slice(0, at).trim(), pair.slice(at + 1).trim()];
+    }),
+  );
 const TIMES = new Set(["not_before", "deadline"]);
 
 function needToForm(need) {
@@ -126,6 +138,7 @@ function proofToForm(proof) {
     model: proof.model ?? "",
     tools: has(proof, "tools") ? [...proof.tools] : null,
     backTo: has(proof, "back_to") ? [...proof.back_to] : null,
+    when: has(proof, "when") ? answersText(proof.when) : null,
     open: false,
   };
   return form;
@@ -147,6 +160,7 @@ function proofToPlan(form) {
     if (list(form.person).length) proof.person = ids(form.person);
   }
   if (form.backTo) proof.back_to = [...form.backTo];
+  if (form.when !== null) proof.when = answersOf(form.when);
   return proof;
 }
 
@@ -165,9 +179,7 @@ function stepToForm(step) {
     if (TIMES.has(key)) options[key] = has(step, key) ? { on: true, ...toTime(step[key]) } : timeOff();
     else if (SWITCHES.has(key)) options[key] = { on: step[key] === true, value: "" };
     else if (key === "when") {
-      options[key] = has(step, key)
-        ? { on: true, value: Object.entries(step.when).map(([id, answer]) => `${id}: ${answer}`).join(", ") }
-        : off();
+      options[key] = has(step, key) ? { on: true, value: answersText(step.when) } : off();
     } else options[key] = has(step, key) ? { on: true, value: joined(step[key]) } : off();
   }
   const proofs = step.proof === undefined ? [] : Array.isArray(step.proof) ? step.proof : [step.proof];
@@ -215,14 +227,8 @@ function stepToPlan(form) {
     if (TIMES.has(key)) step[key] = fromTime(option);
     else if (SWITCHES.has(key)) step[key] = true;
     else if (key === "after" || key === "choices") step[key] = list(option.value);
-    else if (key === "when") {
-      step.when = Object.fromEntries(
-        list(option.value).map((pair) => {
-          const at = pair.indexOf(":");
-          return at < 0 ? [pair.trim(), ""] : [pair.slice(0, at).trim(), pair.slice(at + 1).trim()];
-        }),
-      );
-    } else step[key] = option.value;
+    else if (key === "when") step.when = answersOf(option.value);
+    else step[key] = option.value;
   }
   if (form.proofs.length) step.proof = form.proofs.map(proofToPlan);
   return step;

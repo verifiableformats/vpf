@@ -48,13 +48,15 @@ Each refusal counts as one attempt of the refused step toward `limits.repeats`.
 
 ## Choices
 
-The answer of a step with `choices` MUST be one of them, once spaces at its ends are left out. A runner SHOULD offer a
+The answer of a step with `choices` MUST be one of them, once spaces at its ends are left out. When an agent explains
+its answer, the runner MAY take the last line of what it wrote, when that line is one of the choices. A runner SHOULD offer a
 person the choices to pick from, and MUST tell an agent or a command's author what they are. An answer that is not one
 of them is refused, with the choices as the points.
 
 ## Skipped steps
 
-A step with `when` is skipped when the step it names gave another answer, or was itself skipped. A skipped step is
+A step with `when` is skipped when the step it names gave another answer, or was itself skipped. A proof with `when` is
+skipped in the same cases: it is not asked, and the work is not refused for it. A skipped step is
 done, with an empty answer, and is not proven. The steps that wait for it go on.
 
 ## Each item
@@ -116,6 +118,21 @@ A step may take a moment or months. A runner SHOULD NOT hold a process, memory o
 person, a deadline or another step: it keeps the state of the run, and goes on when what it waits for comes, at once
 for every step that waited for it. A runner SHOULD go on with a run from its kept state after it is started again.
 
+## Work that cannot be undone
+
+Before the work of a step with `"irreversible": true` starts, the runner MUST ask the person whether to go on, telling
+them what the step does with its references filled, such as its command. If they say no, the run stops, unless they
+say what is wrong and send the work back to earlier steps it waits for, as a proof with `back_to` does
+([Sending work back](#sending-work-back)); a step done for each item sends nothing back. A step done for each item is
+asked about before each item. The runner asks again before each new attempt.
+
+The runner never does such work again on its own. A runner SHOULD keep how its command ended where it outlives the
+runner, so that a command that ended, or still runs, after the runner stopped is known without asking: one that runs
+is waited for. When a run goes on after it stopped, and such work had started with no end known, the runner MUST ask
+the person whether it was done instead of doing it again, unless the step's proofs by an algorithm that do not name
+its own answer all pass then, which shows it was done. If it was, the person gives what it answered, which may be
+empty, and its proofs are asked; if not, it is done again as a new attempt, asked about first.
+
 ## A plan that changes while it runs
 
 Much work is planned as it goes: what the next steps are is found while the first are done. A runner MAY take a new
@@ -124,7 +141,8 @@ version of a plan during its run, on these terms:
 - The new version MUST have no problem ([Problems](./problems)), and the person who asked MUST approve it. An agent
   may propose one, and never approves it.
 - Every step that has ended stays in it as it was. A step that has started keeps its `id`, `by` and `do`; its other
-  fields may change. The steps that have not started may change, be added or be left out.
+  fields may change, except that `irreversible` stays `true` once it is. The steps that have not started may change,
+  be added or be left out.
 - Answers and proofs already given stay. Work to do again is a new step.
 
 The runner goes on with the new version from where the run stands, as if it had been the plan from the start, and

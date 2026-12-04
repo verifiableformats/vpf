@@ -38,6 +38,7 @@ const steps = computed(() => words(props.plan));
             {{ proof.says }}
             <code v-if="proof.code">{{ proof.code }}</code>
             <template v-if="proof.quote">“{{ proof.quote }}”</template>
+            <span v-if="proof.when" class="vpf-back">{{ proof.when }}</span>
             <span v-if="proof.back" class="vpf-back">{{ proof.back }}</span>
           </li>
         </ul>

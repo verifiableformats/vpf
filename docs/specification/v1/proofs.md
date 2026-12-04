@@ -23,6 +23,7 @@ A proof is one object, whose `by` says who proves:
   A list of ids is approved when any of them approves.
 - A proof MUST NOT carry a field of another kind of proof.
 - Any proof may have `back_to`: the earlier steps its refusal may send the work back to ([Sending work back](./proofs#sending-work-back)).
+- Any proof may have `when`: the one answer of an earlier step it is asked for ([A proof for one path](./proofs#a-proof-for-one-path)).
 
 A step SHOULD list its cheapest proof first: an algorithm, then an agent, then a person, so that a person is asked
 only about work that already stands.
@@ -40,9 +41,30 @@ is about instead:
              "back_to": ["intro", "numbers", "ending"] } }
 ```
 
-`back_to` is a list of one or more ids of steps its step waits for ([Order](./steps#order)), none twice. A step done
-for each item ([Each item](./steps#each-item)) has no `back_to`. What happens when such a proof refuses is in
+`back_to` is a list of one or more ids of steps its step waits for ([Order](./steps#order)), none twice and none that
+cannot be undone ([Work that cannot be undone](./steps#work-that-cannot-be-undone)). A step done for each item
+([Each item](./steps#each-item)) has no `back_to`. What happens when such a proof refuses is in
 [Sending work back](./running#sending-work-back).
+
+## A proof for one path
+
+Some checks matter only on one path of a choice, such as a test on the Mac for work that runs there. A proof with
+`when` is asked only when that answer was given:
+
+```json
+{ "id": "design", "do": "Write design.md, then answer mac or cloud.", "by": "agent", "choices": ["mac", "cloud"],
+  "proof": { "by": "algorithm", "needs": [{ "need": "files", "path": "design.md" }] } },
+{ "id": "build", "do": "Build it from design.md.", "by": "agent",
+  "proof": [
+    { "by": "algorithm", "run": "make test" },
+    { "by": "person", "ask": "Does it work on the Mac?", "when": { "design": "mac" } }
+  ] }
+```
+
+`when` is written as a step's `when` is ([Choices](./steps#choices)): it names one step, which MUST be the proof's own
+step or a step it waits for and MUST have `choices`, and one answer, which MUST be one of them. On another path, the
+proof is skipped: it is not asked, the work is not refused for it, and the record says it was skipped. A step an agent does MUST have at least one proof without `when`, so that its work
+is proven on every path.
 
 ## Needs
 

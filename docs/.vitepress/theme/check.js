@@ -35,7 +35,7 @@ export const REASONS = {
   "step.when": "A step is not for one answer of a step it waits for and that has that choice.",
   "step.for_each": "A step is done for each item of a step it does not wait for.",
   "step.one_by_one": "A step does its items one by one but is not done for each item.",
-  "proof.missing": "A step an agent does has no proof.",
+  "proof.missing": "A step an agent does has no proof, or only proofs for one answer of a choice.",
   "proof.count": "A step has more than 8 proofs.",
   "proof.algorithm": "A proof by an algorithm has neither a command nor needs, or has both.",
   "proof.agent": "A proof by an agent does not say what to look for.",
@@ -43,7 +43,8 @@ export const REASONS = {
   "proof.fields": "A proof has a field of another kind of proof.",
   "proof.tools": "The agent that proves is given a kind of tool other than read and internet.",
   "proof.person": "A proof by a person names a blank id, no id or an id twice.",
-  "proof.back_to": "A proof sends work back to no step, to a step twice, to a step its step does not wait for, or from a step done for each item.",
+  "proof.back_to": "A proof sends work back to no step, to a step twice, to a step its step does not wait for or that cannot be undone, or from a step done for each item.",
+  "proof.when": "A proof is not for one answer of its own step or one it waits for, that has that choice.",
   "need.path": "A need has no path, or its path is outside the folder.",
   "need.at_least": "A need of files asks for at least 0.",
   "need.files": "A need of names does not say which files.",
@@ -70,9 +71,9 @@ const NEED = {
 };
 const STEP_FIELDS = [
   "id", "do", "by", "proof", "after", "deadline", "not_before", "choices", "when", "for_each", "one_by_one",
-  "run", "on_fail", "agent", "model", "tools", "person", "plan", "asked",
+  "irreversible", "run", "on_fail", "agent", "model", "tools", "person", "plan", "asked",
 ];
-const PROOF_FIELDS = ["by", "run", "needs", "check", "agent", "model", "tools", "ask", "person", "back_to"];
+const PROOF_FIELDS = ["by", "run", "needs", "check", "agent", "model", "tools", "ask", "person", "back_to", "when"];
 /** The kinds of tools an agent that proves may have: it only reads. */
 const JUDGE_TOOLS = ["read", "internet"];
 
@@ -155,6 +156,7 @@ function shape(plan) {
     for (const key of ["run", "agent", "model", "plan", "deadline", "not_before", "for_each"]) may(step, key, isText, where);
     may(step, "asked", (v) => isText(v) || isObject(v), where);
     may(step, "one_by_one", (v) => typeof v === "boolean", where);
+    may(step, "irreversible", (v) => typeof v === "boolean", where);
     for (const key of ["after", "choices"]) may(step, key, isTexts, where);
     may(step, "when", isAnswers, where);
     may(step, "person", isIds, where);
@@ -169,6 +171,7 @@ function shape(plan) {
       for (const key of ["run", "check", "agent", "model", "ask"]) may(proof, key, isText, `${where}proof.`);
       may(proof, "person", isIds, `${where}proof.`);
       may(proof, "back_to", isTexts, `${where}proof.`);
+      may(proof, "when", isAnswers, `${where}proof.`);
       may(proof, "tools", (v) => Array.isArray(v) && v.every((t) => TOOLS.includes(t)), `${where}proof.`);
       if (!has(proof, "needs")) continue;
       if (!Array.isArray(proof.needs)) { wrong.push(`${where}proof.needs has the wrong type`); continue; }
@@ -334,22 +337,25 @@ export function check(text) {
     if (has(step, "choices") && (step.choices.length < 2 || step.choices.some(blank) || new Set(step.choices).size !== step.choices.length)) {
       add(id, "step.choices");
     }
-    if (has(step, "when")) {
-      const [name, ...more] = Object.keys(step.when);
+    // Whether `when` is one answer of a step this step waits for, or of this step for a proof, that has that choice.
+    const forOneAnswer = (when, own = false) => {
+      const [name, ...more] = Object.keys(when);
       const at = ids.indexOf(name);
       const asked = at >= 0 ? plan.steps[at] : null;
-      const fits = asked && waited[n].has(at) && Array.isArray(asked.choices) && asked.choices.includes(step.when[name]);
-      if (name === undefined || more.length || !fits) add(id, "step.when");
-    }
+      const known = waited[n].has(at) || (own && at === n);
+      const fits = asked && known && Array.isArray(asked.choices) && asked.choices.includes(when[name]);
+      return name !== undefined && more.length === 0 && Boolean(fits);
+    };
+    if (has(step, "when") && !forOneAnswer(step.when)) add(id, "step.when");
     if (has(step, "for_each") && !waited[n].has(ids.indexOf(step.for_each))) add(id, "step.for_each");
     if (has(step, "one_by_one") && !has(step, "for_each")) add(id, "step.one_by_one");
 
     const proofs = proofsOf(step);
-    if (step.by === "agent" && proofs.length === 0) add(id, "proof.missing");
+    if (step.by === "agent" && proofs.every((proof) => has(proof, "when"))) add(id, "proof.missing");
     if (proofs.length > 8) add(id, "proof.count");
     for (const proof of proofs) {
       const fields = { algorithm: ["run", "needs"], agent: ["check", "agent", "model", "tools"], person: ["ask", "person"] }[proof.by];
-      if (PROOF_FIELDS.some((key) => !["by", "back_to"].includes(key) && has(proof, key) && !fields.includes(key))) {
+      if (PROOF_FIELDS.some((key) => !["by", "back_to", "when"].includes(key) && has(proof, key) && !fields.includes(key))) {
         add(id, "proof.fields");
       }
       if (proof.by === "agent" && has(proof, "tools") && proof.tools.some((tool) => !JUDGE_TOOLS.includes(tool))) {
@@ -357,9 +363,10 @@ export function check(text) {
       }
       if (has(proof, "back_to")) {
         const back = proof.back_to;
-        const waits = back.every((name) => waited[n].has(ids.indexOf(name)));
+        const waits = back.every((name) => waited[n].has(ids.indexOf(name)) && plan.steps[ids.indexOf(name)].irreversible !== true);
         if (back.length === 0 || new Set(back).size !== back.length || !waits || has(step, "for_each")) add(id, "proof.back_to");
       }
+      if (has(proof, "when") && !forOneAnswer(proof.when, true)) add(id, "proof.when");
       if (proof.by === "person" && has(proof, "person") && !goodIds(proof.person)) add(id, "proof.person");
       if (proof.by === "algorithm") {
         const byCommand = has(proof, "run"), byNeeds = Array.isArray(proof.needs) && proof.needs.length > 0;

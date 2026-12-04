@@ -59,6 +59,7 @@ const OPTIONS: Record<string, [string, string, string]> = {
   when: ["Runs only on one path", "review: yes", "The step that chose, and the answer that makes this step run."],
   for_each: ["Runs once per item", "applications", "The step whose answer lists the items, one per line. Write {{item}} in what to do."],
   one_by_one: ["Does the items one after the other", "", "With Runs once per item: each item starts when the one before it has passed, as when they share a repository."],
+  irreversible: ["Cannot be undone", "", "A push, a payment, a message sent: who asked for the run approves before it starts, and no refusal sends work back to it."],
 };
 const LIMIT_WORDS: Record<string, [string, string, string]> = {
   repeats: ["Tries before a person decides", "3", "From 1 to 100. After that many refusals, who asked for the run decides."],
@@ -121,7 +122,7 @@ function addProof(step: any) {
   step.proofs.push(proof);
 }
 function backOptions(index: number) {
-  return form.steps.slice(0, index).map((step) => step.id);
+  return form.steps.slice(0, index).filter((step) => !step.options.irreversible.on).map((step) => step.id);
 }
 function setBack(proof: any, value: string) {
   proof.backTo = value ? [value] : null;
@@ -374,6 +375,10 @@ watch(text, (value) => {
                   <option v-for="id in backOptions(index)" :key="id" :value="id">the step {{ id }}</option>
                 </select>
               </label>
+              <button type="button" role="switch" class="vpf-switch" :aria-checked="proof.when !== null" @click="proof.when = proof.when === null ? '' : null">
+                <span aria-hidden="true"></span>Asked only on one path
+              </button>
+              <input v-if="proof.when !== null" v-model="proof.when" class="vpf-field" aria-label="The path this proof is asked on" placeholder="design: mac" />
             </div>
             <code class="vpf-code">{{ proofCode(step, proof) }}</code>
           </div>
@@ -395,7 +400,7 @@ watch(text, (value) => {
                 </button>
                 <div v-if="step.options[key].on" class="vpf-option-body">
                   <TimePicker v-if="key === 'not_before' || key === 'deadline'" :time="step.options[key]" :field="key" :label="words[0]" />
-                  <code v-else-if="key === 'one_by_one'" class="vpf-code">{{ optionCode(step, key) }}</code>
+                  <code v-else-if="key === 'one_by_one' || key === 'irreversible'" class="vpf-code">{{ optionCode(step, key) }}</code>
                   <template v-else>
                     <input v-model="step.options[key].value" class="vpf-field" :aria-label="words[0]" :placeholder="words[1]" />
                     <code class="vpf-code">{{ optionCode(step, key) }}</code>

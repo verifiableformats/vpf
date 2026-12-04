@@ -19,6 +19,7 @@ A step is one object:
 | `when`     | any step           | The one answer of an earlier step it is for, as `{ "id": "answer" }` ([Choices](./steps#choices)). |
 | `for_each` | any step           | An earlier step whose answer is a list: this step is done once for each item ([Each item](./steps#each-item)). |
 | `one_by_one` | a step with `for_each` | `true`: its items are done one after the other, not at the same time ([Each item](./steps#each-item)). |
+| `irreversible` | any step         | `true`: its work cannot be undone, so the person approves before it starts ([Work that cannot be undone](./steps#work-that-cannot-be-undone)). |
 | `run`      | `algorithm` only   | The command line. Required for an algorithm.                                                      |
 | `on_fail`  | `algorithm` only   | `agent`: an agent is put behind the command ([An algorithm's step](./running#an-algorithm-s-step)).                                        |
 | `agent`    | `agent` only       | A named agent, from those the runner knows. Any agent the runner chooses when absent.             |
@@ -111,6 +112,9 @@ be one of them. A step is done only when that step gave that answer; otherwise i
 answer, only one path is taken; when more than one thing may be true at once, it is a list, and each item is done with
 `for_each`.
 
+A proof may carry a `when` too, written the same way, for checks that only one path needs
+([Proofs](./proofs#a-proof-for-one-path)).
+
 ## Each item
 
 A step with `for_each` is done once for each item of the answer of the step it names, which MUST be a step this step
@@ -133,6 +137,20 @@ repository or a machine that only one may use at a time. `one_by_one` MAY appear
 
 A list that only a command needs is better a loop in the command: `for_each` is for items that each need someone, a
 proof or a place in the record of the run.
+
+## Work that cannot be undone
+
+Some work cannot be taken back once done: a push, a payment, a message sent, a release published. A step with
+`"irreversible": true` says so:
+
+```json
+{ "id": "push", "do": "Push the tag.", "by": "algorithm", "run": "git push origin v1.0.0", "irreversible": true }
+```
+
+Before such a step's work starts, the runner asks the person whether to go on, and the person may send the work back
+to the steps it waits for instead ([Work that cannot be undone](./running#work-that-cannot-be-undone)). So it needs no
+approval step of its own before it. A refusal MUST NOT send work back to it
+([Sending work back](./proofs#sending-work-back)), since it cannot be done again as if it had not been.
 
 ## Kinds of tools
 
