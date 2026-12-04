@@ -1569,12 +1569,9 @@
       ]
     },
     {
-      "plan": "proof-when-self.vpf.json",
-      "note": "A proof for an answer of its own step.",
-      "valid": false,
-      "reasons": [
-        "proof.when"
-      ]
+      "plan": "valid-proof-when-own-step.vpf.json",
+      "note": "A proof asked only for one answer of its own step.",
+      "valid": true
     },
     {
       "plan": "file-proof-when-wrong-type.vpf.json",
