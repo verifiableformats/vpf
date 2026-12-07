@@ -40,10 +40,10 @@ vpf show plan.vpf.json
 | [Plenior](https://plenior.dev)                                | A workspace for agents that reads, checks and runs VPF plans.                                                       |
 
 The reference runner reaches agents through one command line: it gives the command the prompt and reads its answer,
-so any agent can do a step or prove one. Install it from its repository, with Rust:
+so any agent can do a step or prove one. Install it from crates.io, with Rust:
 
 ```sh
-cargo install --git https://github.com/verifiableformats/vpf-runner
+cargo install vpf-runner
 vpf-run plan.vpf.json --agent "your-agent-command" --asked "March"
 ```
 
