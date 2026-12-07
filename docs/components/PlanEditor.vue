@@ -8,7 +8,7 @@ import PlanWords from "./PlanWords.vue";
 import TimePicker from "./TimePicker.vue";
 
 const examples = Object.entries(
-  import.meta.glob("../../../examples/*.vpf.json", { eager: true, import: "default" }) as Record<string, object>,
+  import.meta.glob("../../examples/*.vpf.json", { eager: true, import: "default" }) as Record<string, object>,
 )
   .map(([path, plan]) => ({ name: path.split("/").pop()!.replace(".vpf.json", ""), plan }))
   .sort((a, b) => a.name.localeCompare(b.name));

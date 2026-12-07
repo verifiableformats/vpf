@@ -12,7 +12,7 @@ Every invoice that arrives in a folder is read, matched to its order and approve
 
 ## The file
 
-<<< @/../examples/supplier-invoices.vpf.json [supplier-invoices.vpf.json]
+<<< ../../examples/supplier-invoices.vpf.json [supplier-invoices.vpf.json]
 
 ## Why it is written this way
 

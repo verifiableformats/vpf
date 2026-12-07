@@ -12,7 +12,7 @@ An agent translates the help pages, and a command checks that every page, headin
 
 ## The file
 
-<<< @/../examples/help-pages-translation.vpf.json [help-pages-translation.vpf.json]
+<<< ../../examples/help-pages-translation.vpf.json [help-pages-translation.vpf.json]
 
 ## Why it is written this way
 

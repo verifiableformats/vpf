@@ -78,5 +78,5 @@ index of every page at [llms.txt](https://verifiableplanformat.org/llms.txt).
 
 ## Then check it
 
-Paste the answer in [Check a plan](/docs/tools/check) and read it in words. An agent can write a plan, and only you can
+Paste the answer in [Check a plan](../tools/check) and read it in words. An agent can write a plan, and only you can
 say it is the plan you meant.

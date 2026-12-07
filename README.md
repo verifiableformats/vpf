@@ -62,22 +62,24 @@ the file must be there, another agent must find every number right, and a person
 
 ## What is in this repository
 
-| Path                                                   | What it is                                                                 |
-| ------------------------------------------------------ | -------------------------------------------------------------------------- |
-| [`docs/specification/v1/`](docs/specification/v1)      | The specification of version 1.1, one page per part.                         |
-| [`schema/vpf-1.1.schema.json`](schema/vpf-1.1.schema.json) | The JSON Schema of a plan's shape.                                         |
-| [`examples/`](examples)                                | Plans for everyday work: reports, invoices, releases, onboarding and more. |
-| [`conformance/`](conformance)                          | Plans with the problems a checker must find, one case each.                |
-| [`docs/`](docs)                                        | The site: guides, the specification, examples and a checker.               |
-| [`skills/vpf-plans/`](skills/vpf-plans)                | An [Agent Skill](https://agentskills.io) that teaches agents to write plans. |
-| [`tools/`](tools)                                      | The tests that keep all of the above in agreement.                         |
+| Path                                                       | What it is                                                                   |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [`docs/specification/v1/`](docs/specification/v1)          | The specification of version 1.1, one page per part.                         |
+| [`schema/vpf-1.1.schema.json`](schema/vpf-1.1.schema.json) | The JSON Schema of a plan's shape.                                           |
+| [`examples/`](examples)                                    | Plans for everyday work: reports, invoices, releases, onboarding and more.   |
+| [`conformance/`](conformance)                              | Plans with the problems a checker must find, one case each.                  |
+| [`docs/`](docs)                                            | The site: guides, the specification, examples and a checker.                 |
+| [`docs/section.mts`](docs/section.mts)                     | How the pages appear as the VPF section of the family site.                  |
+| [`docs/components/`](docs/components)                      | The checker, the editor and the other pieces the pages use.                  |
+| [`skills/vpf-plans/`](skills/vpf-plans)                    | An [Agent Skill](https://agentskills.io) that teaches agents to write plans. |
+| [`tools/`](tools)                                          | The tests that keep all of the above in agreement.                           |
 
 The JSON Schema tells whether a file has the shape of a plan. Some problems only a checker finds, such as a step that
 names a later one; [the problems page](docs/specification/v1/problems.md) lists them all, and every one has a conformance case.
 
 ## Checking the repository
 
-The tests need Python 3 with `jsonschema` and Node.js 20 or later:
+The tests need Python 3 with `jsonschema` and Node.js 22.18 or later:
 
 ```sh
 python3 -m pip install -r tools/requirements.txt
@@ -87,14 +89,19 @@ npm test
 
 They check that every example and valid case matches the schema, that the site's checker passes every conformance
 case, that the specification, the cases, the site and the skill name the same problems, that every plan the skill
-shows has no problem, that the site builds with no broken link, and that the Worker answers `/mcp` and serves the
-site everywhere else.
+shows has no problem, that the pages keep the section contract of the family site, that the site builds with no
+broken link, and that the Worker answers `/mcp` and serves the site everywhere else.
 
 ## The site
 
-The site is built with [VitePress](https://vitepress.dev) from the Markdown pages in `docs/`. Run it locally with
-`npm run docs:dev`, and build it with `npm run docs:build` into `docs/.vitepress/dist`. It is published at
-[verifiableplanformat.org](https://verifiableplanformat.org), with the JSON Schema at
+The pages in `docs/` are the VPF section of the family site, which shows them under `/vpf/`. They keep its section
+contract: links and code snippets are relative to the page, `docs/section.mts` gives the section's tabs, sidebars
+and schemas, and `docs/components/index.ts` registers the components the pages use.
+
+Until the family site is published, this repository also builds them as a site of their own, with
+[VitePress](https://vitepress.dev) and the configuration in `docs/.vitepress/`, which reads `docs/section.mts`. Run
+it locally with `npm run docs:dev`, and build it with `npm run docs:build` into `docs/.vitepress/dist`. It is
+published at [verifiableplanformat.org](https://verifiableplanformat.org), with the JSON Schema at
 `/schema/vpf-1.1.schema.json` and an index for language models at `/llms.txt`. Cloudflare builds and serves it on every push to `main`, as
 `wrangler.jsonc` says, and Dependabot proposes updates to its tools once a month. The same Worker answers the
 [VPF MCP server](https://github.com/verifiableformats/mcp-server) at `/mcp` ([`worker/index.js`](worker/index.js)).

@@ -12,7 +12,7 @@ Every Monday at 07:00, the stock is counted, compared with the minimum of each i
 
 ## The file
 
-<<< @/../examples/weekly-stock-count.vpf.json [weekly-stock-count.vpf.json]
+<<< ../../examples/weekly-stock-count.vpf.json [weekly-stock-count.vpf.json]
 
 ## Why it is written this way
 

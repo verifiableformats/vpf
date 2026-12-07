@@ -12,7 +12,7 @@ An agent writes a caption for every product photo of the new catalogue.
 
 ## The file
 
-<<< @/../examples/product-photo-captions.vpf.json [product-photo-captions.vpf.json]
+<<< ../../examples/product-photo-captions.vpf.json [product-photo-captions.vpf.json]
 
 ## Why it is written this way
 

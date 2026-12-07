@@ -12,7 +12,7 @@ A command exports the month's sales, an agent writes the report, and a command s
 
 ## The file
 
-<<< @/../examples/monthly-sales-report.vpf.json [monthly-sales-report.vpf.json]
+<<< ../../examples/monthly-sales-report.vpf.json [monthly-sales-report.vpf.json]
 
 ## Why it is written this way
 

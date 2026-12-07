@@ -12,6 +12,6 @@ Version 1.1 replaces the first draft, `vpf/1`, which is not read any more: a pla
 `$schema` to `vpf/1.1` and is checked again.
 
 Version 1.1 is a draft until it is published. Until then it may still change; the
-[specification](/specification/v1/) says so on every page.
+[specification](../../specification/v1/) says so on every page.
 
-See [how the format changes](/community/changes) for how a version is proposed and published.
+See [how the format changes](../../community/changes) for how a version is proposed and published.

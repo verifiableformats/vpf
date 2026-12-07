@@ -1,17 +1,12 @@
+// The theme of this repository's own preview: the default theme, the family look and VPF's components.
 import type { Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme";
-import AgentPrompt from "./AgentPrompt.vue";
-import PlanChecker from "./PlanChecker.vue";
-import PlanEditor from "./PlanEditor.vue";
-import PlanWords from "./PlanWords.vue";
-import "./style.css";
+import register from "../../components";
+import "./look.css";
 
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
-    app.component("AgentPrompt", AgentPrompt);
-    app.component("PlanChecker", PlanChecker);
-    app.component("PlanEditor", PlanEditor);
-    app.component("PlanWords", PlanWords);
+    register(app);
   },
 } satisfies Theme;

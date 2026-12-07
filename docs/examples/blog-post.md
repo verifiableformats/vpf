@@ -12,7 +12,7 @@ An agent writes a post in the company's voice, and it is published only after a 
 
 ## The file
 
-<<< @/../examples/blog-post.vpf.json [blog-post.vpf.json]
+<<< ../../examples/blog-post.vpf.json [blog-post.vpf.json]
 
 ## Why it is written this way
 

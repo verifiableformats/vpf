@@ -12,7 +12,7 @@ An agent researches a market on the web and writes a brief with a source for eve
 
 ## The file
 
-<<< @/../examples/market-research-brief.vpf.json [market-research-brief.vpf.json]
+<<< ../../examples/market-research-brief.vpf.json [market-research-brief.vpf.json]
 
 ## Why it is written this way
 

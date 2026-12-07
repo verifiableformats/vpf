@@ -2,8 +2,8 @@
 import { computed, ref } from "vue";
 import { check, REASONS } from "./check.js";
 import PlanWords from "./PlanWords.vue";
-import good from "../../../examples/monthly-sales-report.vpf.json";
-import broken from "../../../conformance/plans/several-problems.vpf.json";
+import good from "../../examples/monthly-sales-report.vpf.json";
+import broken from "../../conformance/plans/several-problems.vpf.json";
 
 const text = ref(JSON.stringify(good, null, 2));
 const result = ref(check(text.value));

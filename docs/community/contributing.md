@@ -17,8 +17,8 @@ GitHub. Questions, problems and ideas are welcome.
 
 - **Ask or report.** Open an issue in the repository it is about.
 - **Fix the site or an example.** Open a pull request. A typo needs no issue first.
-- **Change the format.** Open an issue first; see [how the format changes](/community/changes).
-- **Add an implementation.** Show that it passes the conformance cases, and add it to [SDKs and runners](/docs/sdk).
+- **Change the format.** Open an issue first; see [how the format changes](./changes).
+- **Add an implementation.** Show that it passes the conformance cases, and add it to [SDKs and runners](../docs/sdk).
 
 ## Pull requests
 

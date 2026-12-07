@@ -8,9 +8,9 @@ Five steps from a wish to a plan that may run.
 3. **Say who does each step.** An agent, an algorithm (a command), a person, or another plan.
 4. **Say what proves each step, before the work.** A command that must pass, something that must be in the folder,
    something another agent must find true, or a question a person answers.
-5. **Check it.** Paste it in [Check a plan](/docs/tools/check). A plan with no problems may run.
+5. **Check it.** Paste it in [Check a plan](../tools/check). A plan with no problems may run.
 
-Or write it in [the editor](/editor): it checks the plan as you type, and under each choice it shows what the choice
+Or write it in [the editor](../../editor): it checks the plan as you type, and under each choice it shows what the choice
 writes in the file.
 
 ## A skeleton
@@ -31,7 +31,7 @@ writes in the file.
 ```
 
 Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can check it as you type: point them at
-[the schema](/docs/tools/schema).
+[the schema](../tools/schema).
 
 ## When the work is more than a line of steps
 
@@ -56,7 +56,7 @@ Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can 
 | A step runs another plan with a name or a value | `"by": "plan"`, `"plan": "onboarding"` and `"asked": "{{pick}}"`.        |
 | An agent checks sources on the web           | `"tools": ["read", "internet"]` on its proof.                            |
 
-[Steps](/docs/learn/steps) shows each one with an example.
+[Steps](../learn/steps) shows each one with an example.
 
 ## Good habits
 
@@ -73,6 +73,6 @@ Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can 
 - **Give an agent only the tools it needs.** A writer needs `read` and `write`, not `internet`.
 
 ::: tip
-You do not have to write the file by hand. [Ask an agent for a plan](/docs/develop/ask-an-agent), then read it in
+You do not have to write the file by hand. [Ask an agent for a plan](./ask-an-agent), then read it in
 words before it runs.
 :::

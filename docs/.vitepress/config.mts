@@ -1,99 +1,41 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type DefaultTheme } from "vitepress";
+import section from "../section.mts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..", "..");
 const site = "https://verifiableplanformat.org";
-const github = "https://github.com/verifiableformats";
+const github = `https://github.com/${section.repository}`;
 
-// The examples, in the order the site lists them, with the title of each page.
-const examples: [string, string][] = [
-  ["monthly-sales-report", "Monthly sales report"],
-  ["weekly-stock-count", "Weekly stock count"],
-  ["supplier-invoices", "Supplier invoices"],
-  ["new-employee-onboarding", "New employee onboarding"],
-  ["hiring", "Hiring"],
-  ["support-inbox-triage", "Support inbox triage"],
-  ["blog-post", "Blog post"],
-  ["help-pages-translation", "Help pages translation"],
-  ["market-research-brief", "Market research brief"],
-  ["product-photo-captions", "Product photo captions"],
-  ["software-release", "Software release"],
-  ["failing-test-fix", "Failing test fix"],
-];
+// VPF's pages as a section of the family site; this preview shows them on their own, from the root.
+type Item = DefaultTheme.SidebarItem;
 
-const documentation: DefaultTheme.SidebarItem[] = [
-  {
-    text: "Get started",
-    items: [
-      { text: "What is VPF?", link: "/" },
-      { text: "A first plan", link: "/docs/getting-started/first-plan" },
-    ],
-  },
-  {
-    text: "About VPF",
-    items: [
-      { text: "The principle", link: "/docs/learn/principle" },
-      { text: "Steps", link: "/docs/learn/steps" },
-      { text: "Proofs", link: "/docs/learn/proofs" },
-      { text: "How a plan runs", link: "/docs/learn/running" },
-      { text: "Versioning", link: "/docs/learn/versioning" },
-    ],
-  },
-  {
-    text: "Write plans",
-    items: [
-      { text: "Write a plan", link: "/docs/develop/write-a-plan" },
-      { text: "Ask an agent for a plan", link: "/docs/develop/ask-an-agent" },
-    ],
-  },
-  {
-    text: "Tools",
-    items: [
-      { text: "Check a plan", link: "/docs/tools/check" },
-      { text: "JSON Schema", link: "/docs/tools/schema" },
-      { text: "SDKs and runners", link: "/docs/sdk" },
-    ],
-  },
-];
+/** A link of the section, as this preview serves it: "" is the first page. */
+const fromRoot = (link: string) => `/${link}`;
 
-const specification: DefaultTheme.SidebarItem[] = [
-  {
-    text: "Version 1.1 (draft)",
-    items: [
-      { text: "Overview", link: "/specification/v1/" },
-      { text: "The file", link: "/specification/v1/file" },
-      { text: "Steps", link: "/specification/v1/steps" },
-      { text: "Proofs", link: "/specification/v1/proofs" },
-      { text: "Running a plan", link: "/specification/v1/running" },
-      { text: "Problems", link: "/specification/v1/problems" },
-      { text: "Versions", link: "/specification/v1/versions" },
-      { text: "Conformance", link: "/specification/v1/conformance" },
-    ],
-  },
-];
+function rooted(items: Item[]): Item[] {
+  return items.map((item) => ({
+    ...item,
+    ...(item.link === undefined ? {} : { link: fromRoot(item.link) }),
+    ...(item.items ? { items: rooted(item.items) } : {}),
+  }));
+}
 
-const examplePages: DefaultTheme.SidebarItem[] = [
-  { text: "Examples", items: [{ text: "Overview", link: "/examples/" }] },
-  { text: "Plans", items: examples.map(([name, text]) => ({ text, link: `/examples/${name}` })) },
-];
+const sidebars: [string, Item[]][] = Object.entries(section.sidebar).map(([path, bar]) => [fromRoot(path), rooted(bar)]);
 
-const community: DefaultTheme.SidebarItem[] = [
-  {
-    text: "Community",
-    items: [
-      { text: "Contributing", link: "/community/contributing" },
-      { text: "How the format changes", link: "/community/changes" },
-      { text: "License", link: "/community/license" },
-    ],
-  },
-];
+/** A page's text with its links made whole addresses, as one file of every page needs them. */
+function wholeLinks(text: string, url: string): string {
+  const whole = (target: string) => (/^(https?:|mailto:|#)/.test(target) ? target : new URL(target, url).href);
+  return text
+    .replace(/\]\(([^)\s]+)\)/g, (_, target: string) => `](${whole(target)})`)
+    .replace(/href="([^"]+)"/g, (_, target: string) => `href="${whole(target)}"`);
+}
 
 /** Writes llms.txt, the index of the site for language models, and llms-full.txt, every page in full. */
 function writeLlmsFiles(outDir: string, pages: string[]): void {
-  const order = [documentation, specification, examplePages, community].flatMap((bar) =>
+  const order = sidebars.map(([, bar]) => bar).flatMap((bar) =>
     bar.flatMap((group) => (group.items ?? []).map((item) => ({ group: group.text, text: item.text, link: item.link! }))),
   );
   const source = (link: string) => {
@@ -101,7 +43,7 @@ function writeLlmsFiles(outDir: string, pages: string[]): void {
     return join(root, "docs", `${path}.md`);
   };
   const known = new Set(pages);
-  let index = "# Verifiable Plan Format\n\n> VPF is an open file format for plans: every step says what is wanted, who does it and what proves it is done.\n";
+  let index = `# ${section.title}\n\n> ${section.description}\n`;
   let full = "";
   let group = "";
   for (const page of order) {
@@ -114,7 +56,8 @@ function writeLlmsFiles(outDir: string, pages: string[]): void {
     }
     const url = `${site}${page.link === "/" ? "/" : page.link}`;
     index += `- [${page.text}](${url})\n`;
-    full += `\n\n<!-- ${url} -->\n\n${readFileSync(file, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "")}`;
+    const text = readFileSync(file, "utf8").replace(/^---\n[\s\S]*?\n---\n/, "");
+    full += `\n\n<!-- ${url} -->\n\n${wholeLinks(text, url)}`;
   }
   writeFileSync(join(outDir, "llms.txt"), index);
   writeFileSync(join(outDir, "llms-full.txt"), full.trimStart());
@@ -122,9 +65,9 @@ function writeLlmsFiles(outDir: string, pages: string[]): void {
 
 export default defineConfig({
   lang: "en",
-  title: "Verifiable Plan Format",
-  titleTemplate: ":title · VPF",
-  description: "VPF is an open file format for plans: every step says what is wanted, who does it and what proves it is done.",
+  title: section.title,
+  titleTemplate: `:title · ${section.short}`,
+  description: section.description,
   cleanUrls: true,
   appearance: false,
   lastUpdated: false,
@@ -133,7 +76,7 @@ export default defineConfig({
     ["link", { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
     ["link", { rel: "apple-touch-icon", href: "/icons/vpf-icon-180.png" }],
     ["meta", { name: "color-scheme", content: "light" }],
-    ["meta", { property: "og:site_name", content: "Verifiable Plan Format" }],
+    ["meta", { property: "og:site_name", content: section.title }],
     ["meta", { property: "og:image", content: `${site}/icons/vpf-icon-512.png` }],
     ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
     ["link", { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" }],
@@ -157,31 +100,26 @@ export default defineConfig({
   },
   themeConfig: {
     logo: { src: "/icons/vpf-mark.svg", alt: "" },
-    siteTitle: "VPF",
+    siteTitle: section.short,
     nav: [
-      { text: "Documentation", link: "/", activeMatch: "^/($|docs/)" },
-      { text: "Specification", link: "/specification/v1/", activeMatch: "^/specification/" },
-      { text: "Examples", link: "/examples/", activeMatch: "^/examples/" },
-      { text: "Editor", link: "/editor", activeMatch: "^/editor" },
-      { text: "Community", link: "/community/contributing", activeMatch: "^/community/" },
+      ...section.nav.map(({ text, link, match }) => ({
+        text,
+        link: fromRoot(link),
+        activeMatch: `^/${match ?? (link.includes("/") ? `${link.split("/")[0]}/` : link)}`,
+      })),
       {
         text: "v1",
         items: [{ text: "Version 1.1 (draft)", link: "/specification/v1/" }],
       },
     ],
-    sidebar: {
-      "/specification/": specification,
-      "/examples/": examplePages,
-      "/community/": community,
-      "/": documentation,
-    },
-    socialLinks: [{ icon: "github", link: github, ariaLabel: "VPF on GitHub" }],
+    sidebar: Object.fromEntries(sidebars),
+    socialLinks: [{ icon: "github", link: github, ariaLabel: `${section.short} on GitHub` }],
     search: {
       provider: "local",
       options: { detailedView: true },
     },
     editLink: {
-      pattern: `${github}/vpf/edit/main/docs/:path`,
+      pattern: `${github}/edit/main/docs/:path`,
       text: "Edit this page on GitHub",
     },
     outline: { level: [2, 3], label: "On this page" },
@@ -193,9 +131,8 @@ export default defineConfig({
   },
   buildEnd(config) {
     mkdirSync(join(config.outDir, "schema"), { recursive: true });
-    copyFileSync(join(root, "schema", "vpf-1.1.schema.json"), join(config.outDir, "schema", "vpf-1.1.schema.json"));
+    for (const schema of section.schemas) copyFileSync(join(root, schema), join(config.outDir, "schema", basename(schema)));
     writeLlmsFiles(config.outDir, config.pages);
   },
 });
 
-export { examples };

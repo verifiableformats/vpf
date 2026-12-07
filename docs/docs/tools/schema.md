@@ -27,8 +27,8 @@ The schema checks the shape: the fields a plan may have, their types and the kin
 is not a plan, with the problem `file.invalid`.
 
 Some problems only a checker finds, such as a step that names a later one, an agent's step with no proof or a path
-outside the folder. A plan that passes the schema can still have them: use [Check a plan](/docs/tools/check), or a
-checker from an [SDK](/docs/sdk).
+outside the folder. A plan that passes the schema can still have them: use [Check a plan](./check), or a
+checker from an [SDK](../sdk).
 
 The schema is kept in the repository at
 [`schema/vpf-1.1.schema.json`](https://github.com/verifiableformats/vpf/blob/main/schema/vpf-1.1.schema.json).

@@ -55,7 +55,7 @@ for (const match of readFileSync(join(dist, "llms-full.txt"), "utf8").matchAll(/
 }
 
 // The first page opens with the prompt for agents, which says where every rule is.
-const { AGENT_PROMPT } = await import(join(root, "docs", ".vitepress", "theme", "agent-prompt.js"));
+const { AGENT_PROMPT } = await import(join(root, "docs", "components", "agent-prompt.js"));
 for (const place of [
   "https://verifiableplanformat.org/mcp",
   "https://github.com/verifiableformats/vpf/tree/main/skills/vpf-plans",

@@ -156,4 +156,4 @@ the run was started with, `{{asked}}`, or in a step with `for_each`, the item, `
 
 A step's work may only name steps it waits for. Its proofs come after the work, so they may also name the step itself.
 
-See the [specification of steps](/specification/v1/steps) for every rule.
+See the [specification of steps](../../specification/v1/steps) for every rule.

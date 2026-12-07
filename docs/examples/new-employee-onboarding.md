@@ -12,7 +12,7 @@ Accounts, a welcome page, equipment and a check with the manager, for the person
 
 ## The file
 
-<<< @/../examples/new-employee-onboarding.vpf.json [new-employee-onboarding.vpf.json]
+<<< ../../examples/new-employee-onboarding.vpf.json [new-employee-onboarding.vpf.json]
 
 ## Why it is written this way
 

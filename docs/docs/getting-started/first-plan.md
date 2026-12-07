@@ -14,7 +14,7 @@ A team wants its monthly sales report. Read the plan in words and then as the fi
 
 ## The file
 
-<<< @/../examples/monthly-sales-report.vpf.json [monthly-sales-report.vpf.json]
+<<< ../../../examples/monthly-sales-report.vpf.json [monthly-sales-report.vpf.json]
 
 ## What happens when it runs
 
@@ -31,6 +31,6 @@ refused attempts, set by `limits.repeats`, the person is asked whether to go on.
 
 ## Next
 
-- Learn the [principle](/docs/learn/principle) behind every plan.
-- [Write a plan](/docs/develop/write-a-plan) of your own.
-- See more [examples](/examples/) of everyday work.
+- Learn the [principle](../learn/principle) behind every plan.
+- [Write a plan](../develop/write-a-plan) of your own.
+- See more [examples](../../examples/) of everyday work.

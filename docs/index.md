@@ -41,8 +41,8 @@ is the file that says it, as a score writes music down so that any musician can 
 ## Where to go next
 
 <div class="vpf-cards">
-  <a href="/docs/learn/principle"><b>The principle</b>The three things every plan is made of, and the four rules that do not change.</a>
-  <a href="/docs/getting-started/first-plan"><b>A first plan</b>One plan, read in words and as the file.</a>
-  <a href="/docs/develop/write-a-plan"><b>Write a plan</b>Five steps from a wish to a plan that may run.</a>
-  <a href="/docs/tools/check"><b>Check a plan</b>Paste a plan and see what the check finds.</a>
+  <a href="./docs/learn/principle"><b>The principle</b>The three things every plan is made of, and the four rules that do not change.</a>
+  <a href="./docs/getting-started/first-plan"><b>A first plan</b>One plan, read in words and as the file.</a>
+  <a href="./docs/develop/write-a-plan"><b>Write a plan</b>Five steps from a wish to a plan that may run.</a>
+  <a href="./docs/tools/check"><b>Check a plan</b>Paste a plan and see what the check finds.</a>
 </div>

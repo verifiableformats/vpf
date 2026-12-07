@@ -11,8 +11,8 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { check } from "../docs/.vitepress/theme/check.js";
-import { codeOf, fromTime, isJsonValue, newPlan, newStep, toForm, toPlan, toTime } from "../docs/.vitepress/theme/editor.js";
+import { check } from "../docs/components/check.js";
+import { codeOf, fromTime, isJsonValue, newPlan, newStep, toForm, toPlan, toTime } from "../docs/components/editor.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const read = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));

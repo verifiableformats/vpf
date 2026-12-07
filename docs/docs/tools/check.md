@@ -11,5 +11,5 @@ This page checks the plan itself. A program that runs the plan also checks what 
 agent or another plan exists.
 :::
 
-The checker finds every [problem](/specification/v1/problems) of the specification and passes every
-[conformance case](/specification/v1/conformance).
+The checker finds every [problem](../../specification/v1/problems) of the specification and passes every
+[conformance case](../../specification/v1/conformance).

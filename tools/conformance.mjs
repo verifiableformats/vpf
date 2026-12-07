@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { check } = await import(join(root, "docs", ".vitepress", "theme", "check.js"));
+const { check } = await import(join(root, "docs", "components", "check.js"));
 const { cases } = JSON.parse(readFileSync(join(root, "conformance", "cases.json"), "utf8"));
 
 const failures = [];

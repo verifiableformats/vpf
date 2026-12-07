@@ -4,8 +4,8 @@ Programs that read, check and run plans in VPF.
 
 ## SDKs
 
-Each SDK reads a plan, checks it with the problems of the [specification](/specification/v1/problems) and shows it in
-words. Each one passes every [conformance case](/specification/v1/conformance), and each comes with the same `vpf`
+Each SDK reads a plan, checks it with the problems of the [specification](../specification/v1/problems) and shows it in
+words. Each one passes every [conformance case](../specification/v1/conformance), and each comes with the same `vpf`
 command: `vpf check` tells every problem of a plan, and `vpf show` says the plan in words.
 
 | Language   | Repository and package                                                                             |
@@ -50,4 +50,4 @@ vpf-run plan.vpf.json --agent "your-agent-command" --asked "March"
 ## Add yours
 
 A program that reads or runs VPF plans can be listed here. Show that it passes the conformance cases and open a pull
-request; see [Contributing](/community/contributing).
+request; see [Contributing](../community/contributing).

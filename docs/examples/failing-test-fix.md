@@ -12,7 +12,7 @@ When another program asks, the build is run, and an agent fixes it until it pass
 
 ## The file
 
-<<< @/../examples/failing-test-fix.vpf.json [failing-test-fix.vpf.json]
+<<< ../../examples/failing-test-fix.vpf.json [failing-test-fix.vpf.json]
 
 ## Why it is written this way
 

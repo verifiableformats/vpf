@@ -13,7 +13,7 @@ accounts and the desk are ready for the new colleague.
 
 ## The file
 
-<<< @/../examples/hiring.vpf.json [hiring.vpf.json]
+<<< ../../examples/hiring.vpf.json [hiring.vpf.json]
 
 ## Why it is written this way
 

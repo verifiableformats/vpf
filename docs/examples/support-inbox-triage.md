@@ -12,7 +12,7 @@ Every 30 minutes, new support messages are labelled and an answer is drafted for
 
 ## The file
 
-<<< @/../examples/support-inbox-triage.vpf.json [support-inbox-triage.vpf.json]
+<<< ../../examples/support-inbox-triage.vpf.json [support-inbox-triage.vpf.json]
 
 ## Why it is written this way
 

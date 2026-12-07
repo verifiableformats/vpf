@@ -12,7 +12,7 @@ Tests, release notes and a tag, for the version named when the run starts.
 
 ## The file
 
-<<< @/../examples/software-release.vpf.json [software-release.vpf.json]
+<<< ../../examples/software-release.vpf.json [software-release.vpf.json]
 
 ## Why it is written this way
 

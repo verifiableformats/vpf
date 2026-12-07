@@ -2,7 +2,7 @@
 
 A program that runs plans is called a runner. Every runner does the same things, in the same order.
 
-1. **It checks the plan.** A plan with a [problem](/specification/v1/problems) does not run.
+1. **It checks the plan.** A plan with a [problem](../../specification/v1/problems) does not run.
 2. **It does the steps in order.** A step starts when the steps it waits for are done: the one before it, or those
    its `after` names. Steps that do not wait for each other run at the same time.
 3. **It tells each worker the wish.** An agent is also told, before it works, what will prove its work.
@@ -37,4 +37,4 @@ round in circles is `repeats` and `cost`.
 A runner keeps, for each run, what each step answered and each proof asked, with its result and points. That record is
 what lets anyone see that each step was proven.
 
-See the [specification of running a plan](/specification/v1/running) for every rule.
+See the [specification of running a plan](../../specification/v1/running) for every rule.
