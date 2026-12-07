@@ -5,7 +5,7 @@ This version may still change before it is published.
 :::
 
 A plan is one JSON text ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)), encoded in UTF-8. Its name SHOULD end in
-`.vpf.json`. Its JSON Schema is [`vpf-1.1.schema.json`](https://verifiableplanformat.org/schema/vpf-1.1.schema.json), kept in the repository at [`schema/vpf-1.1.schema.json`](https://github.com/verifiableplanformat/vpf/blob/main/schema/vpf-1.1.schema.json).
+`.vpf.json`. Its JSON Schema is [`vpf-1.1.schema.json`](https://verifiableplanformat.org/schema/vpf-1.1.schema.json), kept in the repository at [`schema/vpf-1.1.schema.json`](https://github.com/verifiableformats/vpf/blob/main/schema/vpf-1.1.schema.json).
 
 The file is one object:
 

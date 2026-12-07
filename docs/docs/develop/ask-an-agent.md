@@ -8,7 +8,7 @@ The quickest way is the prompt below.
 
 ## Give the agent the skill
 
-The [vpf-plans skill](https://github.com/verifiableplanformat/vpf/tree/main/skills/vpf-plans) teaches an agent to
+The [vpf-plans skill](https://github.com/verifiableformats/vpf/tree/main/skills/vpf-plans) teaches an agent to
 write, check and explain plans. It follows the open [Agent Skills](https://agentskills.io) format, so any agent that
 reads skills can use it: put the `vpf-plans` folder where your agent reads its skills, and ask for a plan in your own
 words. The agent reads the skill when the work calls for it, so it follows the rules even when it would not read
@@ -17,7 +17,7 @@ these pages.
 For Claude Code, on your computer for every project:
 
 ```sh
-git clone --depth 1 https://github.com/verifiableplanformat/vpf /tmp/vpf
+git clone --depth 1 https://github.com/verifiableformats/vpf /tmp/vpf
 mkdir -p ~/.claude/skills && cp -R /tmp/vpf/skills/vpf-plans ~/.claude/skills/
 ```
 
@@ -26,7 +26,7 @@ own folder; their documentation names it.
 
 ## Connect the MCP server
 
-The [VPF MCP server](https://github.com/verifiableplanformat/mcp-server) gives any agent that speaks the
+The [VPF MCP server](https://github.com/verifiableformats/mcp-server) gives any agent that speaks the
 [Model Context Protocol](https://modelcontextprotocol.io) four tools: `vpf_guide` for the rules, `vpf_examples` for
 plans to start from, `vpf_check` to find every problem, and `vpf_show` to tell a plan in words. None of them touches
 your files or the network.

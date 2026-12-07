@@ -10,9 +10,9 @@ command: `vpf check` tells every problem of a plan, and `vpf show` says the plan
 
 | Language   | Repository and package                                                                             |
 | ---------- | -------------------------------------------------------------------------------------------------- |
-| Rust       | [rust-sdk](https://github.com/verifiableplanformat/rust-sdk), crate `vpf`                          |
-| TypeScript | [typescript-sdk](https://github.com/verifiableplanformat/typescript-sdk), `@verifiableplanformat/vpf` |
-| Python     | [python-sdk](https://github.com/verifiableplanformat/python-sdk), `verifiableplanformat`           |
+| Rust       | [vpf-rust](https://github.com/verifiableformats/vpf-rust), crate `vpf`                             |
+| TypeScript | [vpf-typescript](https://github.com/verifiableformats/vpf-typescript), `@verifiableplanformat/vpf` |
+| Python     | [vpf-python](https://github.com/verifiableformats/vpf-python), `verifiableplanformat`              |
 
 Install the one for your language. Each gives the same `vpf` command:
 
@@ -34,16 +34,16 @@ vpf show plan.vpf.json
 
 ## Runners
 
-| Runner                                                   | What it is                                                                                     |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [runner](https://github.com/verifiableplanformat/runner) | The reference runner, `vpf-run`: runs a plan in a folder as the specification says, and keeps a record of each run. |
-| [Plenior](https://plenior.dev)                           | A workspace for agents that reads, checks and runs VPF plans.                                  |
+| Runner                                                        | What it is                                                                                                          |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [vpf-runner](https://github.com/verifiableformats/vpf-runner) | The reference runner, `vpf-run`: runs a plan in a folder as the specification says, and keeps a record of each run. |
+| [Plenior](https://plenior.dev)                                | A workspace for agents that reads, checks and runs VPF plans.                                                       |
 
 The reference runner reaches agents through one command line: it gives the command the prompt and reads its answer,
 so any agent can do a step or prove one. Install it from its repository, with Rust:
 
 ```sh
-cargo install --git https://github.com/verifiableplanformat/runner
+cargo install --git https://github.com/verifiableformats/vpf-runner
 vpf-run plan.vpf.json --agent "your-agent-command" --asked "March"
 ```
 

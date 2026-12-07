@@ -97,16 +97,16 @@ The site is built with [VitePress](https://vitepress.dev) from the Markdown page
 [verifiableplanformat.org](https://verifiableplanformat.org), with the JSON Schema at
 `/schema/vpf-1.1.schema.json` and an index for language models at `/llms.txt`. Cloudflare builds and serves it on every push to `main`, as
 `wrangler.jsonc` says, and Dependabot proposes updates to its tools once a month. The same Worker answers the
-[VPF MCP server](https://github.com/verifiableplanformat/mcp-server) at `/mcp` ([`worker/index.js`](worker/index.js)).
+[VPF MCP server](https://github.com/verifiableformats/mcp-server) at `/mcp` ([`worker/index.js`](worker/index.js)).
 
 ## Implementations
 
 - [Plenior](https://plenior.dev) reads, checks and runs VPF plans.
 
-- [rust-sdk](https://github.com/verifiableplanformat/rust-sdk), [typescript-sdk](https://github.com/verifiableplanformat/typescript-sdk)
-  and [python-sdk](https://github.com/verifiableplanformat/python-sdk) read, check and show plans, and pass every
+- [vpf-rust](https://github.com/verifiableformats/vpf-rust), [vpf-typescript](https://github.com/verifiableformats/vpf-typescript)
+  and [vpf-python](https://github.com/verifiableformats/vpf-python) read, check and show plans, and pass every
   conformance case.
-- [runner](https://github.com/verifiableplanformat/runner) is the reference runner, `vpf-run`.
+- [vpf-runner](https://github.com/verifiableformats/vpf-runner) is the reference runner, `vpf-run`.
 
 ## Contributing
 

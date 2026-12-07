@@ -31,4 +31,4 @@ outside the folder. A plan that passes the schema can still have them: use [Chec
 checker from an [SDK](/docs/sdk).
 
 The schema is kept in the repository at
-[`schema/vpf-1.1.schema.json`](https://github.com/verifiableplanformat/vpf/blob/main/schema/vpf-1.1.schema.json).
+[`schema/vpf-1.1.schema.json`](https://github.com/verifiableformats/vpf/blob/main/schema/vpf-1.1.schema.json).

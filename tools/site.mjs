@@ -51,7 +51,7 @@ if (!readFileSync(join(dist, "docs", "learn", "steps.html"), "utf8").includes("<
 const { AGENT_PROMPT } = await import(join(root, "docs", ".vitepress", "theme", "agent-prompt.js"));
 for (const place of [
   "https://verifiableplanformat.org/mcp",
-  "https://github.com/verifiableplanformat/vpf/tree/main/skills/vpf-plans",
+  "https://github.com/verifiableformats/vpf/tree/main/skills/vpf-plans",
   "https://verifiableplanformat.org/llms-full.txt",
   "npx -y @verifiableplanformat/vpf check",
 ]) {

@@ -1,17 +1,17 @@
 # Contributing
 
-VPF is developed in the open, in the [verifiableplanformat](https://github.com/verifiableplanformat) organization on
+VPF is developed in the open, in the [verifiableformats](https://github.com/verifiableformats) organization on
 GitHub. Questions, problems and ideas are welcome.
 
 ## Where things live
 
-| Repository                                                                  | What it holds                                                   |
-| --------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| [vpf](https://github.com/verifiableplanformat/vpf)                          | The specification, JSON Schema, examples, conformance cases and this site. |
-| [rust-sdk](https://github.com/verifiableplanformat/rust-sdk)                | The Rust SDK.                                                   |
-| [typescript-sdk](https://github.com/verifiableplanformat/typescript-sdk)    | The TypeScript SDK.                                             |
-| [python-sdk](https://github.com/verifiableplanformat/python-sdk)            | The Python SDK.                                                 |
-| [runner](https://github.com/verifiableplanformat/runner)                    | The reference runner.                                           |
+| Repository                                                            | What it holds                                                              |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [vpf](https://github.com/verifiableformats/vpf)                       | The specification, JSON Schema, examples, conformance cases and this site. |
+| [vpf-rust](https://github.com/verifiableformats/vpf-rust)             | The Rust SDK.                                                              |
+| [vpf-typescript](https://github.com/verifiableformats/vpf-typescript) | The TypeScript SDK.                                                        |
+| [vpf-python](https://github.com/verifiableformats/vpf-python)         | The Python SDK.                                                            |
+| [vpf-runner](https://github.com/verifiableformats/vpf-runner)         | The reference runner.                                                      |
 
 ## How to help
 

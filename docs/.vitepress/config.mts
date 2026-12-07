@@ -6,7 +6,7 @@ import { defineConfig, type DefaultTheme } from "vitepress";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..", "..");
 const site = "https://verifiableplanformat.org";
-const github = "https://github.com/verifiableplanformat";
+const github = "https://github.com/verifiableformats";
 
 // The examples, in the order the site lists them, with the title of each page.
 const examples: [string, string][] = [

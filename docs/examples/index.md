@@ -1,7 +1,7 @@
 # Examples
 
 Plans for everyday work in a company. Each one passes the [checker](/docs/tools/check), and each one is a file in the
-repository's [`examples`](https://github.com/verifiableplanformat/vpf/tree/main/examples) folder that you can copy.
+repository's [`examples`](https://github.com/verifiableformats/vpf/tree/main/examples) folder that you can copy.
 
 | Plan | What it does |
 | ---- | ------------ |
