@@ -3,6 +3,7 @@
 // - The schema is served where its $id says, and llms.txt and llms-full.txt are there.
 // - Every page of the specification and every example has its page, and the plan editor has its own.
 // - No page shows an empty code span: a plan's references, such as {{id}}, are shown as written.
+// - Every link in llms-full.txt names a whole address.
 // - Cloudflare serves the built folder, and the site's own page for an address that does not exist.
 //
 // Run with `node tools/site.mjs`.
@@ -45,6 +46,12 @@ for (const path of html(dist)) {
 }
 if (!readFileSync(join(dist, "docs", "learn", "steps.html"), "utf8").includes("<code>{{id}}</code>")) {
   failures.push("docs/learn/steps.html does not show {{id}} as written");
+}
+
+// llms-full.txt is one file, so a link in it names the whole address of the page it leads to.
+for (const match of readFileSync(join(dist, "llms-full.txt"), "utf8").matchAll(/\]\(([^)\s]+)\)|href="([^"]+)"/g)) {
+  const target = match[1] ?? match[2];
+  if (!/^(https?:|mailto:|#)/.test(target)) failures.push(`llms-full.txt links to ${target}, not a whole address`);
 }
 
 // The first page opens with the prompt for agents, which says where every rule is.

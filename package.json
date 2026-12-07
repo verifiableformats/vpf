@@ -5,7 +5,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "test": "python3 tools/check.py && node tools/conformance.mjs && node tools/editor.mjs && vitepress build docs && node tools/site.mjs && node tools/worker.mjs",
+    "test": "python3 tools/check.py && node tools/conformance.mjs && node tools/editor.mjs && node tools/section.mjs && vitepress build docs && node tools/site.mjs && node tools/worker.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"

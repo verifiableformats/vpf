@@ -15,6 +15,8 @@
 - The skill's reference lists exactly the reasons the specification defines.
 - The pages and skills install the published packages by their names, not from GitHub repositories, and
   none says they are not published.
+- The pages link to each other, and import code snippets, relative to the page, so that they work as a section
+  of the family site as well as on their own.
 - No image carries embedded metadata: PNG files keep only the chunks that draw them, and SVG
   files have no metadata element.
 
@@ -49,6 +51,8 @@ REASON_ROW = re.compile(r"^\| `([a-z_]+\.[a-z_]+)` +\|", re.MULTILINE)
 # A command that runs a package straight from a GitHub repository, where the published package should be.
 FROM_GITHUB = re.compile(r"github:(verifiableplanformat|verifiableformats)/")
 NOT_PUBLISHED = re.compile(r"not published", re.IGNORECASE)
+# A link or a code snippet that starts at the site's root, which breaks when the pages are a section of a larger site.
+FROM_ROOT = re.compile(r"\]\(/|^<<< @/", re.MULTILINE)
 # The site's checker keeps its reasons in one object, a key per line.
 SITE_REASON = re.compile(r'^\s+"([a-z_]+\.[a-z_]+)": "', re.MULTILINE)
 
@@ -210,6 +214,8 @@ def main() -> int:
             fail(f"{path.relative_to(ROOT)}: installs from a GitHub repository, not the published package")
         if NOT_PUBLISHED.search(text):
             fail(f"{path.relative_to(ROOT)}: says a package is not published")
+        if DOCS in path.parents and FROM_ROOT.search(text):
+            fail(f"{path.relative_to(ROOT)}: links from the site's root, not relative to the page")
 
     for path in sorted(p for p in ROOT.rglob("*.png") if "node_modules" not in p.parts and "dist" not in p.parts):
         extra = sorted({kind.decode("latin-1") for kind in png_chunks(path)} - {k.decode() for k in PNG_DRAWING})
