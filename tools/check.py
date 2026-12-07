@@ -47,7 +47,7 @@ SPEC_PAGES = ["index", "file", "steps", "proofs", "running", "problems", "versio
 # A reason is written in the specification's table of problems as a row that starts with it.
 REASON_ROW = re.compile(r"^\| `([a-z_]+\.[a-z_]+)` +\|", re.MULTILINE)
 # A command that runs a package straight from a GitHub repository, where the published package should be.
-FROM_GITHUB = re.compile(r"github:verifiableplanformat/")
+FROM_GITHUB = re.compile(r"github:(verifiableplanformat|verifiableformats)/")
 NOT_PUBLISHED = re.compile(r"not published", re.IGNORECASE)
 # The site's checker keeps its reasons in one object, a key per line.
 SITE_REASON = re.compile(r'^\s+"([a-z_]+\.[a-z_]+)": "', re.MULTILINE)
