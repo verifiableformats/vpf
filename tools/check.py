@@ -13,8 +13,8 @@
 - Every skill follows the Agent Skills format: a SKILL.md whose front matter has a `name` that is its
   folder's name, and a `description` of at most 1024 characters; its body stays short.
 - The skill's reference lists exactly the reasons the specification defines.
-- The pages and skills install the published packages by their names, not from GitHub repositories, and
-  none says they are not published.
+- The pages and skills install the published packages by their names, not from GitHub repositories nor
+  from the old npm scope, and none says they are not published.
 - The pages link to each other, and import code snippets, relative to the page, so that they work as a section
   of the family site as well as on their own.
 - Every page of the site that the skills link to exists.
@@ -52,6 +52,8 @@ REASON_ROW = re.compile(r"^\| `([a-z_]+\.[a-z_]+)` +\|", re.MULTILINE)
 # A command that runs a package straight from a GitHub repository, where the published package should be.
 FROM_GITHUB = re.compile(r"github:(verifiableplanformat|verifiableformats)/")
 NOT_PUBLISHED = re.compile(r"not published", re.IGNORECASE)
+# The npm scope the packages left for @verifiableformats; its packages are deprecated.
+OLD_SCOPE = re.compile(r"@verifiableplanformat/")
 # A link or a code snippet that starts at the site's root, which breaks when the pages are a section of a larger site.
 FROM_ROOT = re.compile(r"\]\(/|^<<< @/", re.MULTILINE)
 # An address of a page of the site, on either of its hosts, as the skill gives it.
@@ -219,6 +221,8 @@ def main() -> int:
             fail(f"{path.relative_to(ROOT)}: installs from a GitHub repository, not the published package")
         if NOT_PUBLISHED.search(text):
             fail(f"{path.relative_to(ROOT)}: says a package is not published")
+        if OLD_SCOPE.search(text):
+            fail(f"{path.relative_to(ROOT)}: installs a package from the old npm scope @verifiableplanformat")
         if DOCS in path.parents and FROM_ROOT.search(text):
             fail(f"{path.relative_to(ROOT)}: links from the site's root, not relative to the page")
 
