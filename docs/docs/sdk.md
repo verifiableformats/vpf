@@ -8,19 +8,19 @@ Each SDK reads a plan, checks it with the problems of the [specification](../spe
 words. Each one passes every [conformance case](../specification/v1/conformance), and each comes with the same `vpf`
 command: `vpf check` tells every problem of a plan, and `vpf show` says the plan in words.
 
-| Language   | Repository and package                                                                             |
-| ---------- | -------------------------------------------------------------------------------------------------- |
-| Rust       | [vpf-rust](https://github.com/verifiableformats/vpf-rust), crate `vpf`                             |
-| TypeScript | [vpf-typescript](https://github.com/verifiableformats/vpf-typescript), `@verifiableplanformat/vpf` |
-| Python     | [vpf-python](https://github.com/verifiableformats/vpf-python), `verifiableplanformat`              |
+| Language   | Repository and package                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| Rust       | [vpf-rust](https://github.com/verifiableformats/vpf-rust), crate `vpf`                          |
+| TypeScript | [vpf-typescript](https://github.com/verifiableformats/vpf-typescript), `@verifiableformats/vpf` |
+| Python     | [vpf-python](https://github.com/verifiableformats/vpf-python), `verifiableplanformat`           |
 
 Install the one for your language. Each gives the same `vpf` command:
 
 ```sh
 # Rust
 cargo install vpf-cli
-# TypeScript, or run it once with npx -y @verifiableplanformat/vpf
-npm install -g @verifiableplanformat/vpf
+# TypeScript, or run it once with npx -y @verifiableformats/vpf
+npm install -g @verifiableformats/vpf
 # Python
 pip install verifiableplanformat
 ```

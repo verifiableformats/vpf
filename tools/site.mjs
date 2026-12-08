@@ -59,7 +59,7 @@ for (const place of [
   "https://verifiableplanformat.org/mcp",
   "https://github.com/verifiableformats/vpf/tree/main/skills/vpf-plans",
   "https://verifiableplanformat.org/llms-full.txt",
-  "npx -y @verifiableplanformat/vpf check",
+  "npx -y @verifiableformats/vpf check",
 ]) {
   if (!AGENT_PROMPT.includes(place)) failures.push(`the prompt for agents does not name ${place}`);
 }
