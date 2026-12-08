@@ -89,8 +89,8 @@ npm test
 
 They check that every example and valid case matches the schema, that the site's checker passes every conformance
 case, that the specification, the cases, the site and the skill name the same problems, that every plan the skill
-shows has no problem, that the pages keep the section contract of the family site, that the site builds with no
-broken link, and that the Worker answers `/mcp` and serves the site everywhere else.
+shows has no problem, that the pages keep the section contract of the family site, and that the pages build with no
+broken link.
 
 ## The site
 
@@ -98,13 +98,16 @@ The pages in `docs/` are the VPF section of the family site, which shows them un
 contract: links and code snippets are relative to the page, `docs/section.mts` gives the section's tabs, sidebars
 and schemas, and `docs/components/index.ts` registers the components the pages use.
 
-Until the family site is published, this repository also builds them as a site of their own, with
-[VitePress](https://vitepress.dev) and the configuration in `docs/.vitepress/`, which reads `docs/section.mts`. Run
-it locally with `npm run docs:dev`, and build it with `npm run docs:build` into `docs/.vitepress/dist`. It is
-published at [verifiableplanformat.org](https://verifiableplanformat.org), with the JSON Schema at
-`/schema/vpf-1.1.schema.json` and an index for language models at `/llms.txt`. Cloudflare builds and serves it on every push to `main`, as
-`wrangler.jsonc` says, and Dependabot proposes updates to its tools once a month. The same Worker answers the
-[VPF MCP server](https://github.com/verifiableformats/mcp-server) at `/mcp` ([`worker/index.js`](worker/index.js)).
+The [family site](https://verifiableformats.org) builds this section, together with the other formats' sections, from a
+commit of this repository that its own repository, [verifiableformats/site](https://github.com/verifiableformats/site),
+pins and publishes. The old address, [verifiableplanformat.org](https://verifiableplanformat.org), keeps serving the
+JSON Schema at `/schema/vpf-1.1.schema.json`, the index for language models at `/llms.txt` and the [VPF MCP
+server](https://github.com/verifiableformats/mcp-server) at `/mcp`, and sends every other address to the same page under
+`verifiableformats.org/vpf/`.
+
+To preview the pages on their own, this repository also builds them with [VitePress](https://vitepress.dev) and the
+configuration in `docs/.vitepress/`, which reads `docs/section.mts`. Run it locally with `npm run docs:dev`, and build
+it with `npm run docs:build` into `docs/.vitepress/dist`. Dependabot proposes updates to its tools once a month.
 
 ## Implementations
 

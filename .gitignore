@@ -4,4 +4,3 @@ __pycache__/
 .DS_Store
 docs/.vitepress/dist/
 docs/.vitepress/cache/
-.wrangler/

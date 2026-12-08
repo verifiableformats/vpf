@@ -4,7 +4,6 @@
 // - Every page of the specification and every example has its page, and the plan editor has its own.
 // - No page shows an empty code span: a plan's references, such as {{id}}, are shown as written.
 // - Every link in llms-full.txt names a whole address.
-// - Cloudflare serves the built folder, and the site's own page for an address that does not exist.
 //
 // Run with `node tools/site.mjs`.
 
@@ -72,17 +71,6 @@ if (!first.includes("Copy the prompt")) failures.push("index.html has no button 
 if (first.indexOf("Copy the prompt") > first.indexOf("The three questions")) {
   failures.push("index.html shows the prompt for agents after the three questions");
 }
-
-// wrangler.jsonc may hold comments, which JSON does not; they stand on their own lines.
-const wrangler = JSON.parse(
-  readFileSync(join(root, "wrangler.jsonc"), "utf8")
-    .split("\n")
-    .filter((line) => !line.trim().startsWith("//"))
-    .join("\n"),
-);
-if (join(root, wrangler.assets?.directory ?? "") !== dist) failures.push("wrangler.jsonc does not serve the built site");
-if (wrangler.assets?.not_found_handling !== "404-page") failures.push("wrangler.jsonc does not serve the 404 page");
-if (!existsSync(join(dist, "404.html"))) failures.push("404.html is missing");
 
 for (const failure of failures) console.error(failure);
 if (failures.length) {
