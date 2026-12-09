@@ -96,9 +96,9 @@ Any step may also have:
 - `for_each: "id"`: done once for each item of that step's answer (JSON array or lines), with `{{item}}`. The items
   are done at the same time; add `"one_by_one": true` when they must not be, such as when they change the same
   repository or each builds on the one before.
-- `irreversible: true`: the work cannot be undone (a push, a payment, a message sent). The person approves before it
-  starts, and may instead send the work back to the steps it waits for, so it needs no separate approval step or
-  approval proof before it; no refusal may send work back to it.
+- `irreversible: true`: the work cannot be undone (a push, a payment, a message sent). The person, or the people a
+  person's step names, approve before it starts, and may instead send the work back to the steps it waits for, so it
+  needs no separate approval step or approval proof before it; no refusal may send work back to it.
 
 A text may name earlier answers: `{{id}}` is the answer of a step, `{{id.field}}` a field of a JSON answer,
 `{{asked}}` what the run started with, and `{{asked.field}}` one of its named values. In `do` and `run` a reference names only `asked` or a step this step waits for;

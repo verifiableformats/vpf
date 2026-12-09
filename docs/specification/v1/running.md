@@ -120,9 +120,10 @@ for every step that waited for it. A runner SHOULD go on with a run from its kep
 
 ## Work that cannot be undone
 
-Before the work of a step with `"irreversible": true` starts, the runner MUST ask the person whether to go on, telling
-them what the step does with its references filled, such as its command. If they say no, the run stops, unless they
-say what is wrong and send the work back to earlier steps it waits for, as a proof with `back_to` does
+Before the work of a step with `"irreversible": true` starts, the runner MUST ask whether to go on: the people the step
+names, for a step by a person that names them ([People](./steps#people)), and the person otherwise. It tells them what
+the step does with its references filled, such as its command. If they say no, the run stops, unless they say what is
+wrong and send the work back to earlier steps it waits for, as a proof with `back_to` does
 ([Sending work back](#sending-work-back)); a step done for each item sends nothing back. A step done for each item is
 asked about before each item. The runner asks again before each new attempt.
 
@@ -151,7 +152,7 @@ keep the version they ran.
 
 ## What a runner keeps
 
-A runner SHOULD keep, for each run, what each step answered, each proof asked with its result and points, which steps
-were skipped, who decided when the person was asked, and each version of the plan the run followed, with who
-approved it and from which step on. This record is what lets anyone see that each step was proven, and where a run
-stands.
+A runner SHOULD keep, for each run, what each step answered, each proof asked with its result and points, who answered
+each step and each proof by a person when they said who they are, which steps were skipped, who decided when the person
+was asked, and each version of the plan the run followed, with who approved it and from which step on. This record is
+what lets anyone see that each step was proven, and where a run stands.

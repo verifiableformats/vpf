@@ -19,7 +19,7 @@ A step is one object:
 | `when`     | any step           | The one answer of an earlier step it is for, as `{ "id": "answer" }` ([Choices](./steps#choices)). |
 | `for_each` | any step           | An earlier step whose answer is a list: this step is done once for each item ([Each item](./steps#each-item)). |
 | `one_by_one` | a step with `for_each` | `true`: its items are done one after the other, not at the same time ([Each item](./steps#each-item)). |
-| `irreversible` | any step         | `true`: its work cannot be undone, so the person approves before it starts ([Work that cannot be undone](./steps#work-that-cannot-be-undone)). |
+| `irreversible` | any step         | `true`: its work cannot be undone, so it is approved before it starts ([Work that cannot be undone](./steps#work-that-cannot-be-undone)). |
 | `run`      | `algorithm` only   | The command line. Required for an algorithm.                                                      |
 | `on_fail`  | `algorithm` only   | `agent`: an agent is put behind the command ([An algorithm's step](./running#an-algorithm-s-step)).                                        |
 | `agent`    | `agent` only       | A named agent, from those the runner knows. Any agent the runner chooses when absent.             |
@@ -147,10 +147,11 @@ Some work cannot be taken back once done: a push, a payment, a message sent, a r
 { "id": "push", "do": "Push the tag.", "by": "algorithm", "run": "git push origin v1.0.0", "irreversible": true }
 ```
 
-Before such a step's work starts, the runner asks the person whether to go on, and the person may send the work back
-to the steps it waits for instead ([Work that cannot be undone](./running#work-that-cannot-be-undone)). So it needs no
-approval step of its own before it. A refusal MUST NOT send work back to it
-([Sending work back](./proofs#sending-work-back)), since it cannot be done again as if it had not been.
+Before such a step's work starts, the runner asks whether to go on: the people a person's step names, or the person.
+They may send the work back to the steps it waits for instead
+([Work that cannot be undone](./running#work-that-cannot-be-undone)). So it needs no approval step of its own before
+it. A refusal MUST NOT send work back to it ([Sending work back](./proofs#sending-work-back)), since it cannot be done
+again as if it had not been.
 
 ## Kinds of tools
 
