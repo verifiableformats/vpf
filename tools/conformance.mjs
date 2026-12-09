@@ -40,16 +40,21 @@ const skillFiles = (dir) =>
     entry.isDirectory() ? skillFiles(join(dir, entry.name)) : entry.name.endsWith(".md") ? [join(dir, entry.name)] : [],
   );
 let skillPlans = 0;
+// A skill shows the smallest plan too, so that agents do not add proofs no one needs.
+let smallPlans = 0;
 for (const file of skillFiles(join(root, "skills"))) {
   for (const block of readFileSync(file, "utf8").matchAll(/```json\n([\s\S]*?)```/g)) {
     if (!block[1].includes('"$schema"')) continue;
     skillPlans += 1;
+    const plan = check(block[1]).plan;
+    if (plan && plan.steps.every((step) => step.proof === undefined)) smallPlans += 1;
     for (const problem of check(block[1]).problems) {
       failures.push(`${file.slice(root.length + 1)}: a plan it shows has ${problem.reason} on ${problem.step ?? "the whole plan"}`);
     }
   }
 }
 if (skillPlans === 0) failures.push("skills: no skill shows a plan");
+if (smallPlans === 0) failures.push("skills: no skill shows a plan with no proof");
 
 for (const failure of failures) console.error(failure);
 if (failures.length) {
