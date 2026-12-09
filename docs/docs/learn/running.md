@@ -34,7 +34,7 @@ round in circles is `repeats` and `cost`.
 
 ## What a runner keeps
 
-A runner keeps, for each run, what each step answered and each proof asked, with its result and points. That record is
-what lets anyone see that each step was proven.
+A runner keeps, for each run, what each step answered and each proof asked, with its result and points, and who
+answered for a person. That record is what lets anyone see that each step was proven, and by whom.
 
 See the [specification of running a plan](../../specification/v1/running) for every rule.

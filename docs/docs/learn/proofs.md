@@ -22,6 +22,17 @@ proofs, the files first:
 ]
 ```
 
+A person answers for their word, and a proof can still check what that word says. When a person signs a build,
+prove the signature with the command that checks it, not only that a file is there:
+
+```json
+{ "id": "sign", "do": "Sign the build and write release/build.tar.gz.sig.", "by": "person", "person": "release-lead",
+  "proof": [
+    { "by": "algorithm", "needs": [{ "need": "files", "path": "release/build.tar.gz.sig" }] },
+    { "by": "algorithm", "run": "gpg --verify release/build.tar.gz.sig release/build.tar.gz" }
+  ] }
+```
+
 ## Cheapest first
 
 Put the cheapest proof first: an algorithm, then an agent, then a person. A person is then asked only about work that

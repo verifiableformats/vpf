@@ -27,6 +27,15 @@ for themselves. A plan's step gives the other plan its `asked` as `{{asked}}`, o
 the answer of that plan's last step, as a function does. `"asked": "{{pick}}"` gives the onboarding plan the new
 colleague's name, where `do` would give it the whole sentence.
 
+A plan run as a step sees only the folder and what it is asked: it does not see what a plan beside it decided. When
+the announcement must follow a fix the site plan made, the launch plan passes that answer down in `asked`, and the
+announcement's checks can name it:
+
+```json
+{ "id": "announce", "do": "Announce the beta.", "by": "plan", "plan": "announcement", "after": ["site"],
+  "asked": { "notes": "release/notes.md", "page": "{{site}}" } }
+```
+
 An agent's step may name the agent (`agent`), the model (`model`) and the only kinds of tools it may use (`tools`:
 `read`, `write`, `commands`, `internet`, `screen`). Give an agent only the tools the step needs.
 
