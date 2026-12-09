@@ -1,6 +1,7 @@
 // How VPF appears on verifiableformats.org, under /vpf/. Every link is relative to this folder: "" is its first page.
 
 const examples: [string, string][] = [
+  ["moving-house", "Moving house"],
   ["monthly-sales-report", "Monthly sales report"],
   ["weekly-stock-count", "Weekly stock count"],
   ["supplier-invoices", "Supplier invoices"],

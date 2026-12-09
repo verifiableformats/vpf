@@ -1,10 +1,12 @@
 # Examples
 
-Plans for everyday work in a company. Each one passes the [checker](../docs/tools/check), and each one is a file in the
-repository's [`examples`](https://github.com/verifiableformats/vpf/tree/main/examples) folder that you can copy.
+Plans for everyday work, from one person's own list to a company's. Each one passes the [checker](../docs/tools/check),
+and each one is a file in the repository's [`examples`](https://github.com/verifiableformats/vpf/tree/main/examples)
+folder that you can copy.
 
 | Plan | What it does |
 | ---- | ------------ |
+| [Moving house](./moving-house) | One person's own list before a move: steps and who does them, and no proof. |
 | [Monthly sales report](./monthly-sales-report) | A command exports the month's sales, an agent writes the report, and a command sends it to the team. |
 | [Weekly stock count](./weekly-stock-count) | Every Monday at 07:00, the stock is counted, compared with the minimum of each item, and what is missing is ordered. |
 | [Supplier invoices](./supplier-invoices) | Every invoice that arrives in a folder is read, matched to its order and approved for payment. |
@@ -22,6 +24,7 @@ repository's [`examples`](https://github.com/verifiableformats/vpf/tree/main/exa
 
 | To see                               | Look at                                                                                     |
 | ------------------------------------ | ------------------------------------------------------------------------------------------- |
+| The smallest plan, for one's own use | [Moving house](./moving-house)                                                              |
 | A plan that starts on its own        | [Weekly stock count](./weekly-stock-count), [Supplier invoices](./supplier-invoices), [Support inbox triage](./support-inbox-triage) |
 | An agent behind a command            | [Monthly sales report](./monthly-sales-report), [Software release](./software-release), [Failing test fix](./failing-test-fix) |
 | Proofs with no model                 | [Product photo captions](./product-photo-captions), [Weekly stock count](./weekly-stock-count) |

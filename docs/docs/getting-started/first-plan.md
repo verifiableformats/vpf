@@ -1,18 +1,31 @@
 <script setup>
+import own from "../../../examples/moving-house.vpf.json";
 import plan from "../../../examples/monthly-sales-report.vpf.json";
 </script>
 
 # A first plan
 
-A team wants its monthly sales report. Read the plan in words and then as the file. It is the same plan.
+Two plans: one person's own list, and a team's report that a program runs. Read each in words and then as the file.
+
+## A plan of your own
+
+Someone is moving house. The plan says what to do, in order, and who does it: them. It runs nowhere, and no step
+needs a proof, since no one else depends on it.
+
+<PlanWords :plan="own" />
+
+<<< ../../../examples/moving-house.vpf.json [moving-house.vpf.json]
+
+That is a whole plan. Write the steps known now, and add the rest as they come.
+
+## A plan that runs
+
+A team wants its monthly sales report. Here agents and commands do the work and the team depends on it, so each step
+carries what proves it.
 
 <p class="vpf-legend"><span class="vpf-v">Vision</span><span class="vpf-e">Execution</span><span class="vpf-p">Proof</span></p>
 
-## In words
-
 <PlanWords :plan="plan" />
-
-## The file
 
 <<< ../../../examples/monthly-sales-report.vpf.json [monthly-sales-report.vpf.json]
 

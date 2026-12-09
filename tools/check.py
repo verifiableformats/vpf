@@ -8,6 +8,8 @@
   specification defines is expected by at least one case.
 - The site lists exactly the reasons the specification defines.
 - Every example has a page on the site that shows that very file.
+- The examples hold a plan for one's own use, the smallest kind: steps by a person and no proof. The home page and
+  the first plan page show it before any other.
 - The site has a page for every part of the specification. The site's build refuses a link to a
   page that does not exist.
 - Every skill follows the Agent Skills format: a SKILL.md whose front matter has a `name` that is its
@@ -191,6 +193,20 @@ def main() -> int:
             fail(f"examples/{path.name}: has no page docs/examples/{name}.md")
         elif f"examples/{path.name}" not in page.read_text(encoding="utf-8"):
             fail(f"docs/examples/{name}.md: does not show examples/{path.name}")
+
+    def smallest(plan: object) -> bool:
+        steps = plan.get("steps", []) if isinstance(plan, dict) else []
+        return bool(steps) and all(step.get("by") == "person" and "proof" not in step for step in steps)
+
+    own = [path for path in examples if smallest(load(path))]
+    if not own:
+        fail("examples: none is a plan for one's own use, with steps by a person and no proof")
+    for page in (DOCS / "index.md", DOCS / "docs" / "getting-started" / "first-plan.md"):
+        text = page.read_text(encoding="utf-8")
+        shown = [text.find(f"examples/{path.name}") for path in examples]
+        first = min((at for at in shown if at >= 0), default=-1)
+        if not own or first < 0 or first != text.find(f"examples/{own[0].name}"):
+            fail(f"{page.relative_to(ROOT)}: does not show the smallest plan before any other")
 
     skills = sorted(path for path in SKILLS.iterdir() if path.is_dir()) if SKILLS.exists() else []
     if not skills:

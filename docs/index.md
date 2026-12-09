@@ -9,7 +9,17 @@ VPF, the Verifiable Plan Format, is one way to write any plan, so that any progr
 <AgentPrompt />
 
 VPF is a file format for plans. A person or a machine writes the plan, and a program reads it, checks it and runs it,
-step by step. Every step says how we will know it is done, before the work begins.
+step by step, or a person simply keeps it as their list. Where it matters, a step says how we will know it is done,
+before the work begins.
+
+## The smallest plan
+
+A plan can be only a wish and its steps: what to do, and who does it. This one is one person's own, and runs nowhere:
+
+<<< ../examples/moving-house.vpf.json [moving-house.vpf.json]
+
+Proofs come where they matter: when someone else depends on the result, when an agent does the work, or when a step
+cannot be undone. [Write a plan](./docs/develop/write-a-plan) shows how to add them.
 
 ## The three questions
 
