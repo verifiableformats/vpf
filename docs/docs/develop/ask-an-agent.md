@@ -58,8 +58,10 @@ Rules:
 - The file is JSON with "$schema": "vpf/1.1", a "wish" and a list of "steps".
 - Each step has an "id" (small letters, digits and -), "do" (what to do) and "by":
   "agent", "algorithm" (with "run", a command), "person" or "plan".
-- Every agent's step has a "proof", written before the work: "algorithm" with "run" or "needs",
-  "agent" with "check", or "person" with "ask". Put the cheapest proof first.
+- Add a "proof" only where it matters: every agent's step, a step someone else depends
+  on, and a step that cannot be undone. A proof is written before the work: "algorithm"
+  with "run" or "needs", "agent" with "check", or "person" with "ask". Put the cheapest
+  proof first.
 - The agent that judges a step is never the one that did it.
 - Give each agent only the "tools" it needs: read, write, commands, internet, screen.
 - A person's step goes to whoever asks for the run, or to the ids in "person".

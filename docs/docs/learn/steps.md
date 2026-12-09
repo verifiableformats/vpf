@@ -1,7 +1,7 @@
 # Steps
 
-A plan is a list of steps. Each step says what to do, who does it and what proves it. Unless it says otherwise, a step
-waits for the one written before it.
+A plan is a list of steps. Each step says what to do and who does it, and what proves it where that matters. Unless it
+says otherwise, a step waits for the one written before it.
 
 ```json
 { "id": "report", "do": "Write report/report.md from report/sales.csv.", "by": "agent", "proof": { "by": "agent", "check": "Every number matches report/sales.csv." } }

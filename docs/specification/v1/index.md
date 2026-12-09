@@ -9,8 +9,8 @@ The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT" and "MAY" are to be rea
 only when, they appear in capitals.
 
 The Verifiable Plan Format (VPF) is a file format for plans. A person or a machine writes a plan, and a program reads
-it, checks it and runs it, step by step. Every step says what is wanted, who does it and what proves it is done, and
-the proof is written before the work begins.
+it, checks it and runs it, step by step. Every step says what is wanted and who does it, and, where it matters, what
+proves it is done; a proof is written before the work begins.
 
 ## The principle
 

@@ -1,13 +1,15 @@
 # Write a plan
 
-Five steps from a wish to a plan that may run.
+Five steps from a wish to a plan that may run. The first three make a whole plan; a plan for your own use may stop
+there.
 
 1. **Say the wish.** One sentence, in your own words. Every step works toward it, and whoever does a step is told it.
 2. **List the steps, in order.** Give each a short name and say what to do. A step that is too big is a plan of its
    own, and a step can be another plan.
 3. **Say who does each step.** An agent, an algorithm (a command), a person, or another plan.
-4. **Say what proves each step, before the work.** A command that must pass, something that must be in the folder,
-   something another agent must find true, or a question a person answers.
+4. **Add proofs where they matter, before the work.** A step needs one when an agent does the work, when someone else
+   depends on the result, or when it cannot be undone. A proof is a command that must pass, something that must be in
+   the folder, something another agent must find true, or a question a person answers.
 5. **Check it.** Paste it in [Check a plan](../tools/check). A plan with no problems may run.
 
 Or write it in [the editor](../../editor): it checks the plan as you type, and under each choice it shows what the choice
@@ -23,6 +25,11 @@ writes in the file.
     {
       "id": "first",
       "do": "What to do first.",
+      "by": "person"
+    },
+    {
+      "id": "then",
+      "do": "What an agent does next.",
       "by": "agent",
       "proof": { "by": "agent", "check": "What must be true of the work." }
     }
@@ -32,6 +39,21 @@ writes in the file.
 
 Save it with a name that ends in `.vpf.json`. Editors that read JSON Schema can check it as you type: point them at
 [the schema](../tools/schema).
+
+## Plan in parts
+
+You do not have to plan everything before you start. Write the stretch you can see, and end it with a step that
+writes the next one as a plan of its own, then a step that runs it:
+
+```json
+{ "id": "plan-next", "do": "Write next-stretch.vpf.json, the steps for what comes next, from what the work found.",
+  "by": "agent", "tools": ["read", "write"],
+  "proof": { "by": "algorithm", "run": "npx -y @verifiableformats/vpf check next-stretch.vpf.json" } },
+{ "id": "next", "do": "Do the next stretch.", "by": "plan", "plan": "next-stretch" }
+```
+
+The checker is the proof that the next stretch may run. A person may write it instead, or the plan may take a new
+version while it runs ([Plans that grow](../learn/steps#plans-that-grow)).
 
 ## When the work is more than a line of steps
 
